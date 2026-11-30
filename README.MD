@@ -57,8 +57,7 @@ The pipeline splits the flows into four disjoint sets:
 
 The hyperparameter grid is evaluated on the validation set and the best configuration is
 selected using `SELECTION_METRIC`. The selected configuration is then retrained from
-scratch and evaluated once on the held-out test set. The scaler is fitted on the scaler
-and training flows only, so the validation and test sets remain held out.
+scratch and evaluated once on the held-out test set.
 
 Two extra parameters control this behaviour in `config.yaml`:
 
