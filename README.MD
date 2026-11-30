@@ -32,19 +32,62 @@ Nowadays, the volume of network traffic continues to grow, along with the freque
 
 ## Usage
 
-To run the hyperparameter optimization script, use the following command:
+### Set up the environment
+
+Run these commands from the repository root. The experiments use Python 3.12.
 
 ```bash
-python3 hyperparameter_optimization.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install river numpy pandas scikit-learn matplotlib PyYAML Pillow
 ```
 
-To run with multiple executions, use the following command (the attribute `NUM_EXECUTIONS` controls the number of runs):
+Download the labeled NetFlow CSVs separately. In [`config.yaml`](config.yaml),
+set `FILENAME` to the CSV you want to use for the One-Class SVM grid search.
+The CSV must contain the columns listed in `FEATURES`, including `Label`
+(`0` for benign flows, `1` for anomalies).
+
+### Run a single experiment
+
+Search the One-Class SVM hyperparameter grid defined in `config.yaml`:
 
 ```bash
-python3 multiexecution.py
+python hyperparameter_optimization.py
 ```
 
-It's important to update the `config.yaml` file with the appropriate dataset paths and parameters before running the scripts.
+Run SAD or LODA with validation-based threshold selection, or evaluate
+One-Class SVM with fixed hyperparameters. Use `--filename` to select the input
+CSV and `--help` to see the options for each script.
+
+```bash
+python sad_detector.py --filename ../NF-UNSW-NB15.csv
+python loda_detector.py --filename ../NF-UNSW-NB15.csv
+python ocsvm_cic.py --filename /tmp/opencode/NF-CSE-CIC-IDS2018-shuffled.csv
+```
+
+For the CIC example, first create `/tmp/opencode` and prepare the shuffled CSV
+using the [CIC reproducibility instructions](results/resultados_multisemilla_cic_ids2018.md#reproducibility).
+
+### Run multiple seeds
+
+For the UNSW runner, place `NF-UNSW-NB15.csv` and `NF-UNSW-NB15-v2.csv` one
+directory above the repository. The CIC runner uses the shuffled CSV at the
+path shown above. These runners read dataset paths from their `DATASETS`
+mappings rather than `FILENAME` in `config.yaml`. Update the mappings if
+your files are elsewhere.
+
+```bash
+python multiexecution_sad_loda.py --num-executions 12 --output-dir runs/unsw
+python multiexecution_cic.py --num-executions 12 --output-dir runs/cic
+```
+
+By default, both runners evaluate all three models with seeds `0` through `11`.
+They write an aggregate JSON summary and per-run JSON files under the selected
+output directory. Use `--models` or `--datasets` to limit the run, and
+`--seed-start` to change the first seed.
+
+To repeat the One-Class SVM grid search itself, run `python multiexecution.py`.
+Its `NUM_EXECUTIONS` constant controls the number of runs.
 
 ## Data split and hyperparameter selection
 
