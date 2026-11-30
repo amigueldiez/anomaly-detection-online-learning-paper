@@ -6,27 +6,29 @@
 
 Nowadays, the volume of network traffic continues to grow, along with the frequency and sophistication of attacks. This scenario highlights the need for solutions capable of continuously adapting, since network behavior is dynamic and changes over time. This work presents a comparative evaluation of three anomaly detection models for network flows using unsupervised machine learning with online learning capabilities. This approach allows the system to dynamically learn the normal behavior of the network and detect deviations without requiring labeled data, which is particularly useful in real-world environments where traffic is constantly changing and labeled data is scarce. The models were implemented using the River library, employing One-Class SVM (OCSVM), Lightweight On-line Detector of Anomalies (LODA), and Standard Absolute Deviation (SAD), and evaluated on three datasets: NF-UNSW-NB15, NF-UNSW-NB15-v2, and NF-CSE-CIC-IDS2018. The results show that OCSVM achieves the highest accuracy on both UNSW-based datasets, reaching 99.96% accuracy, 100% recall, and a false positive rate of 0.07% on NF-UNSW-NB15-v2. Conversely, SAD achieves the best performance on NF-CSE-CIC-IDS2018, with 91.20% accuracy and a false positive rate of 6.80%. In addition, the low mean processing time per flow (≤0.0024 ms for OCSVM and ≤0.0052 ms for SAD) supports the feasibility of these approaches for real-time applications.
 
-## Files
+## Repository structure
 
-This repository contains the following files and folders:
+**Detector and hyperparameter scripts**
 
-* **imgs/**: Directory containing images used in the project documentation (e.g., acknowledgements logos).
+* [`hyperparameter_optimization.py`](hyperparameter_optimization.py): Searches One-Class SVM hyperparameters using a validation split and evaluates the selected configuration on the held-out test split.
+* [`ocsvm_cic.py`](ocsvm_cic.py): Evaluates One-Class SVM with fixed hyperparameters on a labeled network-flow CSV.
+* [`loda_detector.py`](loda_detector.py): Trains and evaluates the LODA detector.
+* [`sad_detector.py`](sad_detector.py): Evaluates the SAD detector.
 
-* **.gitignore**: Specifies files and directories that should be ignored by Git (e.g., temporary files, virtual environments).
+**Experiment runners and summaries**
 
-* **CITATION.cff**: Citation File Format metadata that allows others to cite this software correctly in academic works.
+* [`multiexecution.py`](multiexecution.py): Repeats the One-Class SVM hyperparameter optimization experiment.
+* [`multiexecution_cic.py`](multiexecution_cic.py): Runs multi-seed evaluations on NF-CSE-CIC-IDS2018.
+* [`multiexecution_sad_loda.py`](multiexecution_sad_loda.py): Runs multi-seed evaluations of SAD, LODA, and One-Class SVM on NF-UNSW-NB15 and NF-UNSW-NB15-v2.
+* [`merge_cic_summaries.py`](merge_cic_summaries.py): Combines per-model CIC multi-seed summaries into one JSON file.
+* [`results/`](results/): Experiment reports, aggregate summaries, and per-run JSON files. 
 
-* **README.md**: Main documentation file providing an overview of the project.
+**Configuration, utilities, and documentation**
 
-* **config.yaml**: Configuration file containing the main parameters and dataset paths used by the scripts.
-
-* **tests/**: Unit and integration tests for the project scripts.
-
-* **hyperparameter\_optimization.py**: Script to optimize hyperparameters of the One-Class SVM model using different scalers and learning rate schedulers.
-
-* **multiexecution.py**: Script to automate multiple runs of the hyperparameter optimization process.
-
-* **parameters.py**: Class Parameter.
+* [`config.yaml`](config.yaml): Dataset paths and experiment settings.
+* [`parameters.py`](parameters.py): Defines the `Parameters` class for hyperparameter configurations.
+* [`timing_utils.py`](timing_utils.py): Summarizes per-flow latency and aggregates timings across runs.
+* [`tests/`](tests/): Unit and integration tests for the project scripts.
 
 ## Usage
 
