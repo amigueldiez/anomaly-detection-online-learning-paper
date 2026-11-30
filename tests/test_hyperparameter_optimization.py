@@ -3,7 +3,7 @@ import sys
 import tempfile
 import unittest
 
-REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The module under test reads config.yaml relative to the working directory.
 os.chdir(REPO_ROOT)
 sys.path.insert(0, REPO_ROOT)

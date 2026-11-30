@@ -20,6 +20,8 @@ This repository contains the following files and folders:
 
 * **config.yaml**: Configuration file containing the main parameters and dataset paths used by the scripts.
 
+* **tests/**: Unit and integration tests for the project scripts.
+
 * **hyperparameter\_optimization.py**: Script to optimize hyperparameters of the One-Class SVM model using different scalers and learning rate schedulers.
 
 * **multiexecution.py**: Script to automate multiple runs of the hyperparameter optimization process.
@@ -66,7 +68,7 @@ Two extra parameters control this behaviour in `config.yaml`:
 The unit and integration tests can be run with:
 
 ```bash
-python3 -m unittest test_hyperparameter_optimization -v
+python3 -m unittest discover -s tests -v
 ```
 
 ## Acknowledgements
@@ -76,4 +78,3 @@ This research is a result of Grant Explicit PID2024-162298OB-I00 and Grant CENTA
 ![logo of EXPLICIT](imgs/explicit-logo.jpg)
 
 ![logo of CENTAURO](imgs/centauro-logo.jpg)
-
