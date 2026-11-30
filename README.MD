@@ -71,6 +71,9 @@ python3 -m unittest test_hyperparameter_optimization -v
 
 ## Acknowledgements
 
-This research is part of the CIBERLAB project, financed "by European Union NextGeneration-EU, the Recovery Plan, Transformation and Resilience, through INCIBE".
+This research is a result of Grant Explicit PID2024-162298OB-I00 and Grant CENTAURO PLEC2023-010360 funded by MICIU/AEI/10.13039/501100011033 and, as appropriate, by "ERDF A way of making Europe", by "ERDF/EU", by the "European Union" or by the "European Union NextGenerationEU/PRTR".
 
-![logo of INCIBE](imgs/INCIBE_logo.jpg)
+![logo of EXPLICIT](imgs/explicit-logo.jpg)
+
+![logo of CENTAURO](imgs/centauro-logo.jpg)
+
