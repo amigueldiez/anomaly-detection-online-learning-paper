@@ -1,20 +1,20 @@
-# Modelo LODA sobre NF-UNSW-NB15-v2 (entrenamiento directo con benignos)
+# LODA on NF-UNSW-NB15-v2 (direct training on benign flows)
 
-Prueba funcional de `river.anomaly.LODA` sobre NF-UNSW-NB15-v2, con el mismo
-protocolo que la prueba de NF-UNSW-NB15 v1 (`resultados_loda_unsw.md`):
-entrenamiento directo con flujos benignos, umbral calibrado con cuantiles de los
-scores de entrenamiento y evaluación con el detector congelado.
+Functional test of `river.anomaly.LODA` on NF-UNSW-NB15-v2, using the same
+protocol as the NF-UNSW-NB15 v1 test (`resultados_loda_unsw.md`): direct training
+on benign flows, threshold calibration using quantiles of the training scores,
+and evaluation with the detector frozen.
 
-## Metadatos
+## Metadata
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Fecha de ejecución | 2026-10-27 |
-| Rama | `feature/more-models` |
-| Commit | `7d7e8a3` + cambios locales (`loda_detector.py`, documentos de resultados) |
+| Run date | 2026-10-27 |
+| Branch | `feature/more-models` |
+| Commit | `7d7e8a3` + local changes (`loda_detector.py`, results reports) |
 | Script | `loda_detector.py` |
-| Ejecuciones | 1 (configuración principal) |
-| Semilla | `42` (split y LODA) |
+| Runs | 1 (main configuration) |
+| Seed | `42` (splitting and LODA) |
 | Python | 3.12.3 |
 | river | 0.26.1 |
 | pandas | 3.1.0 |
@@ -23,22 +23,22 @@ scores de entrenamiento y evaluación con el detector congelado.
 | matplotlib | 3.11.2 |
 | PyYAML | 6.0.3 |
 
-## Dataset y particiones
+## Dataset and splits
 
-| Dataset | Flujos totales | Benignos | Anomalías | Escalador | Entrenamiento | Validación (benignos/anomalías) | Test (benignos/anomalías) |
+| Dataset | Total flows | Benign flows | Anomalies | Scaler | Training | Validation (benign/anomalous) | Test (benign/anomalous) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| NF-UNSW-NB15-v2 | 2.390.275 | 2.295.222 | 95.053 | 1.000 | 100.000 | 47.526 / 47.526 | 47.527 / 47.527 |
+| NF-UNSW-NB15-v2 | 2,390,275 | 2,295,222 | 95,053 | 1,000 | 100,000 | 47,526 / 47,526 | 47,527 / 47,527 |
 
-Características (`FEATURES` de `config.yaml`):
+Features (`FEATURES` in `config.yaml`):
 
 ```text
 IPV4_SRC_ADDR, IPV4_DST_ADDR, L4_DST_PORT, L4_SRC_PORT, PROTOCOL,
 IN_BYTES, OUT_BYTES, FLOW_DURATION_MILLISECONDS, Label
 ```
 
-## Configuración
+## Configuration
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
 | `FILENAME` | `../NF-UNSW-NB15-v2.csv` |
 | `TYPE_IP` | `IPv4` |
@@ -52,112 +52,112 @@ IN_BYTES, OUT_BYTES, FLOW_DURATION_MILLISECONDS, Label
 | `n_random_cuts` | `100` |
 | `seed` | `42` |
 | `SELECTION_METRIC` | `f1` |
-| Rejilla de cuantiles | `0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99` |
-| Umbral | cuantil `q` de los scores de entrenamiento |
-| Evaluación | detector congelado; test evaluado una sola vez |
+| Quantile grid | `0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99` |
+| Threshold | quantile `q` of the training scores |
+| Evaluation | frozen detector; test set evaluated once |
 
-El protocolo es el mismo que en v1: LODA se entrena solo con los 100.000 flujos
-benignos, no se actualiza durante validación ni test, y el umbral se elige en
-validación sin tocar test.
+The protocol is the same as for v1: LODA is trained exclusively on the 100,000
+benign flows and is not updated during validation or testing. The threshold is
+selected on the validation set without using the test set.
 
-## Resultados
+## Results
 
-Cuantil seleccionado en validación: **q = 0,95** (umbral `1,861260`).
+Quantile selected on the validation set: **q = 0.95** (threshold `1.861260`).
 
-| Conjunto | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
+| Set | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
 |---|---:|---:|---:|---:|---:|---:|
-| Validación | 98,3904 % | 100,0000 % | 3,2193 % | 96,8811 % | 98,4159 % | 47.526 / 45.996 / 1.530 / 0 |
-| **Test (held-out)** | **98,6829 %** | **100,0000 %** | **2,6343 %** | **97,4333 %** | **98,7000 %** | 47.527 / 46.275 / 1.252 / 0 |
+| Validation | 98.3904% | 100.0000% | 3.2193% | 96.8811% | 98.4159% | 47,526 / 45,996 / 1,530 / 0 |
+| **Test (held-out)** | **98.6829%** | **100.0000%** | **2.6343%** | **97.4333%** | **98.7000%** | 47,527 / 46,275 / 1,252 / 0 |
 
-Los cinco mejores cuantiles en validación fueron:
+The five best quantiles on the validation set were:
 
-| q | Umbral | Accuracy | Recall | FPR | Precision | F1 |
+| q | Threshold | Accuracy | Recall | FPR | Precision | F1 |
 |---:|---:|---:|---:|---:|---:|---:|
-| **0,95** | **1,861260** | **98,3904 %** | **100,0000 %** | **3,2193 %** | **96,8811 %** | **98,4159 %** |
-| 0,90 | 1,677644 | 96,2705 % | 100,0000 % | 7,4591 % | 93,0587 % | 96,4046 % |
-| 0,85 | 1,612350 | 94,0906 % | 100,0000 % | 11,8188 % | 89,4304 % | 94,4203 % |
-| 0,80 | 1,569013 | 92,4547 % | 100,0000 % | 15,0907 % | 86,8880 % | 92,9840 % |
-| 0,70 | 1,519147 | 87,4406 % | 100,0000 % | 25,1189 % | 79,9240 % | 88,8419 % |
+| **0.95** | **1.861260** | **98.3904%** | **100.0000%** | **3.2193%** | **96.8811%** | **98.4159%** |
+| 0.90 | 1.677644 | 96.2705% | 100.0000% | 7.4591% | 93.0587% | 96.4046% |
+| 0.85 | 1.612350 | 94.0906% | 100.0000% | 11.8188% | 89.4304% | 94.4203% |
+| 0.80 | 1.569013 | 92.4547% | 100.0000% | 15.0907% | 86.8880% | 92.9840% |
+| 0.70 | 1.519147 | 87.4406% | 100.0000% | 25.1189% | 79.9240% | 88.8419% |
 
-Tiempos:
+Timings:
 
-| Fase | Tiempo |
+| Phase | Time |
 |---|---:|
-| Entrenamiento (100.000 flujos) | 5,99 s |
-| Scoring del entrenamiento (100.000) | 7,26 s |
-| Scoring de validación (95.052) | 6,86 s |
-| Búsqueda del umbral (8 cuantiles) | 0,04 s |
-| Scoring de test (95.054) | 6,91 s |
-| Coste por flujo en test | 0,07 ms/flujo |
+| Training (100,000 flows) | 5.99 s |
+| Training scoring (100,000) | 7.26 s |
+| Validation scoring (95,052) | 6.86 s |
+| Threshold search (8 quantiles) | 0.04 s |
+| Test scoring (95,054) | 6.91 s |
+| Per-flow test cost | 0.07 ms/flow |
 
-## Comparación con v1 y con otros modelos
+## Comparison with v1 and other models
 
-| Dataset | Modelo | Protocolo | Accuracy | Recall | FPR | Precision | F1 |
+| Dataset | Model | Protocol | Accuracy | Recall | FPR | Precision | F1 |
 |---|---|---|---:|---:|---:|---:|---:|
-| NF-UNSW-NB15 | LODA | 100 cortes, 1 ejecución | 94,9175 % | 100,0000 % | 10,1649 % | 90,7730 % | 95,1634 % |
-| **NF-UNSW-NB15-v2** | **LODA** | **100 cortes, 1 ejecución** | **98,6829 %** | **100,0000 %** | **2,6343 %** | **97,4333 %** | **98,7000 %** |
-| NF-UNSW-NB15-v2 | One-Class SVM | `hyperparameter_optimization.py`, media de 12 ejecuciones | 99,7514 % | 99,5210 % | 0,0182 % | 99,9817 % | 99,7491 % |
-| NF-UNSW-NB15-v2 | SAD | `sad_detector.py`, 1 ejecución, umbral 5,7σ | 99,8874 % | 100,0000 % | 0,2251 % | 99,7754 % | 99,8876 % |
+| NF-UNSW-NB15 | LODA | 100 cuts, 1 run | 94.9175% | 100.0000% | 10.1649% | 90.7730% | 95.1634% |
+| **NF-UNSW-NB15-v2** | **LODA** | **100 cuts, 1 run** | **98.6829%** | **100.0000%** | **2.6343%** | **97.4333%** | **98.7000%** |
+| NF-UNSW-NB15-v2 | One-Class SVM | `hyperparameter_optimization.py`, mean across 12 runs | 99.7514% | 99.5210% | 0.0182% | 99.9817% | 99.7491% |
+| NF-UNSW-NB15-v2 | SAD | `sad_detector.py`, 1 run, threshold 5.7σ | 99.8874% | 100.0000% | 0.2251% | 99.7754% | 99.8876% |
 
-Los valores de One-Class SVM proceden de
-`resultados_split_entrenamiento_validacion_test.md`; los de SAD, de
-`resultados_sad_unsw.md`. No son ejecuciones idénticas: distinto protocolo,
-split y número de repeticiones, por lo que la comparación es orientativa.
+The One-Class SVM values come from
+`resultados_split_entrenamiento_validacion_test.md`; the SAD values come from
+`resultados_sad_unsw.md`. The runs differ in protocol, split, and number of
+repetitions, so the comparison is approximate.
 
-## Observaciones
+## Observations
 
-1. **v2 mejora claramente a v1 para LODA.** El F1 de test sube de 95,1634 % a
-   98,7000 %, el FPR baja de 10,1649 % a 2,6343 % y el recall se mantiene en
-   100 %. La separación entre benignos y anomalías es mejor en v2.
-2. **Con v2 se cumple el objetivo del paper.** Accuracy > 98 %, FPR < 3,1 % y
-   recall 100 % en test: 98,6829 %, 2,6343 % y 100,0000 %.
-3. **El cuantil óptimo sube a 0,95** (frente a 0,90 en v1). Al separar mejor las
-   clases, se puede exigir un umbral más alto sin perder recall; aun así, bajar
-   a q = 0,90 dispara el FPR al 7,46 %.
-4. **LODA sigue por debajo de One-Class SVM y SAD en v2.** One-Class SVM alcanza
-   ~99,75 % de F1 con FPR ~0,02 %, y SAD ~99,89 % de F1 con FPR ~0,23 %. LODA
-   cumple el objetivo, pero no es el mejor detector de los probados.
-5. **El coste es similar al de v1:** ~6 s de entrenamiento y ~0,07 ms por flujo
-   en test, con 100 cortes.
-6. **Una sola ejecución.** Los resultados corresponden a una partición fija
-   (semilla 42); no se reporta media ± desviación típica.
-7. **Validación y test están balanceados al 50 %.** El FPR y el recall deben
-   interpretarse con esa proporción; en tráfico real, mucho más desbalanceado,
-   la precisión sería menor.
+1. **LODA performs substantially better on v2 than on v1.** Test F1 rises from
+   95.1634% to 98.7000%, FPR falls from 10.1649% to 2.6343%, and recall stays
+   at 100%. The separation between benign flows and anomalies is better on v2.
+2. **v2 meets the paper's targets.** The test targets are accuracy > 98%,
+   FPR < 3.1%, and recall of 100%; the results are 98.6829%, 2.6343%, and
+   100.0000%, respectively.
+3. **The optimal quantile rises to 0.95** (from 0.90 on v1). Better class
+   separation allows a higher threshold without losing recall. Lowering q to
+   0.90 raises the FPR sharply to 7.46%.
+4. **LODA still trails One-Class SVM and SAD on v2.** One-Class SVM achieves
+   about 99.75% F1 with 0.02% FPR, and SAD about 99.89% F1 with 0.23% FPR. LODA
+   meets the targets but is not the best detector tested.
+5. **The cost is similar to v1:** about 6 s of training and 0.07 ms per flow
+   on the test set with 100 cuts.
+6. **One run.** The results are from a fixed split (seed 42); no mean ± standard
+   deviation is reported.
+7. **The validation and test sets are balanced 50/50.** FPR and recall should
+   be interpreted in that context. Precision would be lower in real, much more
+   imbalanced traffic.
 
-## Reproducibilidad
+## Reproducibility
 
 ```bash
 cd "/home/alberto/Online machine learning/codigo-paper-oml-computer-security"
 .venv/bin/python loda_detector.py --filename ../NF-UNSW-NB15-v2.csv
 ```
 
-Dependencias: `river`, `pandas`, `numpy`, `scikit-learn`, `matplotlib` y `pyyaml`
-(las tres últimas porque `loda_detector.py` reutiliza `hyperparameter_optimization.py`,
-que las importa a nivel de módulo).
+Dependencies: `river`, `pandas`, `numpy`, `scikit-learn`, `matplotlib`, and
+`pyyaml`. The last three are needed because `loda_detector.py` reuses
+`hyperparameter_optimization.py`, which imports them at module level.
 
-El script fija `np.random.seed(42)` antes de generar las particiones y usa
-`seed=42` en LODA. Por defecto no escribe ningún fichero de métricas; si se
-quiere una copia JSON, usar `--output-json`.
+The script sets `np.random.seed(42)` before creating the splits and uses
+`seed=42` for LODA. It does not write a metrics file by default. Use
+`--output-json` to save a JSON copy.
 
-## Otros datasets
+## Other datasets
 
 - NF-UNSW-NB15 v1: `resultados_loda_unsw.md`.
-- NF-CSE-CIC-IDS2018: `resultados_loda_cic_ids2018.md`. Resultado negativo:
-  LODA se queda en ~83,94 % de F1 y ~30,17 % de FPR con split aleatorio.
-- NF-ToN-IoT: `resultados_loda_ton_iot.md`. Mejor resultado ~84,19 % de F1 y
-  ~37,56 % de FPR con `MaxAbsScaler`.
-- NF-UQ-NIDS: `resultados_loda_uq_nids.md`. Resultado negativo: ~70,61 % de F1
-  y ~50,19 % de FPR con split aleatorio.
+- NF-CSE-CIC-IDS2018: `resultados_loda_cic_ids2018.md`. Poor result: about
+  83.94% F1 and 30.17% FPR with a randomized split.
+- NF-ToN-IoT: `resultados_loda_ton_iot.md`. Best result: about 84.19% F1 and
+  37.56% FPR with `MaxAbsScaler`.
+- NF-UQ-NIDS: `resultados_loda_uq_nids.md`. Poor result: about 70.61% F1
+  and 50.19% FPR with a randomized split.
 
-## Repeticiones multisemilla en UNSW
+## Multi-seed runs on UNSW
 
-Los resultados de este documento corresponden a una sola ejecución. La
-evaluación con 12 semillas sobre UNSW v1 y v2 está en
-`resultados_multisemilla_sad_loda_unsw.md`. Resumen de test (media ± desviación
-típica, n = 12):
+This document reports a single run. The evaluation with 12 seeds on UNSW v1
+and v2 is in `resultados_multisemilla_sad_loda_unsw.md`. Test summary
+(mean ± standard deviation, n = 12):
 
 | Dataset | Accuracy | Recall | FPR | F1 |
 |---|---:|---:|---:|---:|
-| NF-UNSW-NB15 | 95,0337 ± 0,4223 % | 99,6962 ± 1,0525 % | 9,6288 ± 1,3981 % | 95,2561 ± 0,3819 % |
-| NF-UNSW-NB15-v2 | 98,8770 ± 0,3137 % | 99,9998 ± 0,0006 % | 2,2459 ± 0,6279 % | 98,8903 ± 0,3091 % |
+| NF-UNSW-NB15 | 95.0337 ± 0.4223% | 99.6962 ± 1.0525% | 9.6288 ± 1.3981% | 95.2561 ± 0.3819% |
+| NF-UNSW-NB15-v2 | 98.8770 ± 0.3137% | 99.9998 ± 0.0006% | 2.2459 ± 0.6279% | 98.8903 ± 0.3091% |

@@ -1,25 +1,24 @@
-# Modelo One-Class SVM sobre NF-CSE-CIC-IDS2018 barajado
+# One-Class SVM on shuffled NF-CSE-CIC-IDS2018
 
-Prueba del pipeline principal (`hyperparameter_optimization.py`, One-Class SVM de
-River con `QuantileFilter`) sobre NF-CSE-CIC-IDS2018 v1, usando el mismo esquema
-de particiones y el mismo protocolo de selección en validación que en
-NF-UNSW-NB15.
+Test of the main pipeline (`hyperparameter_optimization.py`, using River's
+One-Class SVM with `QuantileFilter`) on NF-CSE-CIC-IDS2018 v1, using the same
+splitting scheme and validation selection protocol as on NF-UNSW-NB15.
 
-El fichero se baraja antes de partirlo porque CIC-IDS2018 está ordenado por día
-de captura y tipo de ataque, y el split posicional del pipeline calibraría el
-umbral sobre una mezcla de ataques distinta de la que se usa en test.
+The file is shuffled before splitting because CIC-IDS2018 is ordered by capture
+day and attack type. The pipeline's positional split would otherwise calibrate
+the threshold on a different mix of attacks than the test set contains.
 
-## Metadatos
+## Metadata
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Fecha de ejecución | 2026-11-06 |
-| Rama | `feature/more-models` |
+| Run date | 2026-11-06 |
+| Branch | `feature/more-models` |
 | Commit | `474f363` |
 | Script | `hyperparameter_optimization.py` |
-| Ejecuciones | 1 configuración base + 48 configuraciones de rejilla |
-| Semilla del barajado | `42` (`random.seed(42)` sobre el CSV completo) |
-| Semilla del split interno | No fijada; `split_flows` baraja cada conjunto con `.sample(frac=1)` |
+| Runs | 1 baseline configuration + 48 grid configurations |
+| Shuffle seed | `42` (`random.seed(42)` on the full CSV) |
+| Internal split seed | Not fixed; `split_flows` shuffles each set with `.sample(frac=1)` |
 | Python | 3.12.3 |
 | river | 0.26.1 |
 | pandas | 3.1.0 |
@@ -28,239 +27,236 @@ umbral sobre una mezcla de ataques distinta de la que se usa en test.
 | matplotlib | 3.11.2 |
 | PyYAML | 6.0.3 |
 
-## Dataset y particiones
+## Dataset and splits
 
-| Dataset | Flujos totales | Benignos | Anomalías | Tamaño |
+| Dataset | Total flows | Benign flows | Anomalies | Size |
 |---|---:|---:|---:|---:|
-| NF-CSE-CIC-IDS2018 (v1) | 8.392.399 | 7.373.196 | 1.019.203 | 592 MB |
+| NF-CSE-CIC-IDS2018 (v1) | 8,392,399 | 7,373,196 | 1,019,203 | 592 MB |
 
-Particiones resultantes:
+Resulting splits:
 
-| Conjunto | Flujos |
+| Set | Flows |
 |---|---:|
-| Escalador | 1.000 benignos |
-| Entrenamiento | 100.000 benignos |
-| Validación | 509.602 benignos + 509.602 anomalías |
-| Test | 509.601 benignos + 509.601 anomalías |
+| Scaler | 1,000 benign flows |
+| Training | 100,000 benign flows |
+| Validation | 509,602 benign flows + 509,602 anomalies |
+| Test | 509,601 benign flows + 509,601 anomalies |
 
-Características (`FEATURES` de `config.yaml`):
+Features (`FEATURES` in `config.yaml`):
 
 ```text
 IPV4_SRC_ADDR, IPV4_DST_ADDR, L4_DST_PORT, L4_SRC_PORT, PROTOCOL,
 IN_BYTES, OUT_BYTES, FLOW_DURATION_MILLISECONDS, Label
 ```
 
-## Por qué se baraja el fichero
+## Why the file is shuffled
 
-`split_flows` construye validación y test con **bloques consecutivos** del CSV:
-los benignos de validación son las filas siguientes a las de entrenamiento y los
-de test, el bloque siguiente; las anomalías se reparten por orden de aparición.
-Eso solo es válido si bloques consecutivos son intercambiables.
+`split_flows` constructs the validation and test sets from **consecutive
+blocks** of the CSV. The benign validation rows follow the training rows,
+and the next block is used for testing. Anomalies are assigned in order of
+appearance. This works only if consecutive blocks are interchangeable.
 
-En CIC-IDS2018 no lo son. Composición por bloques del fichero original (20
-bloques de ~419.619 filas):
+They are not interchangeable in CIC-IDS2018. The table shows the composition
+of the original file by block (20 blocks of about 419,619 rows):
 
-| Bloque | Benigno | Ataques dominantes |
+| Block | Benign | Dominant attacks |
 |---|---:|---|
-| 0-14 | 96-100 % | casi nada (solo Infilteration) |
-| 15 | 71,7 % | SlowHTTPTest 24 %, Hulk 3 % |
-| 16 | 46,4 % | LOIC-HTTP 30 %, Hulk 22 % |
-| 17 | 43,7 % | LOIC-HTTP 56 % |
-| 18 | 63,6 % | FTP-BruteForce 19 %, GoldenEye 7 % |
-| 19 | 50,6 % | FTP-BruteForce 26 %, SSH-Bruteforce 22 % |
+| 0-14 | 96-100% | almost none (Infilteration only) |
+| 15 | 71.7% | SlowHTTPTest 24%, Hulk 3% |
+| 16 | 46.4% | LOIC-HTTP 30%, Hulk 22% |
+| 17 | 43.7% | LOIC-HTTP 56% |
+| 18 | 63.6% | FTP-BruteForce 19%, GoldenEye 7% |
+| 19 | 50.6% | FTP-BruteForce 26%, SSH-Bruteforce 22% |
 
-Con el split posicional, la mitad de anomalías que va a validación y la que va a
-test son familias distintas:
+With the positional split, the half of the anomalies assigned to validation
+and the half assigned to testing come from different attack families:
 
-| Validación (orden de fichero) | | Test (orden de fichero) | |
+| Validation (file order) | | Test (file order) | |
 |---|---:|---|---:|
-| DDoS LOIC-HTTP | 41,9 % | FTP-BruteForce | 37,9 % |
-| DoS Hulk | 21,2 % | DDoS LOIC-HTTP | 32,3 % |
-| DoS SlowHTTPTest | 20,7 % | SSH-Bruteforce | 18,5 % |
-| Infilteration | 12,2 % | DoS GoldenEye | 6,4 % |
-| Bot | 3,1 % | DoS Slowloris | 4,5 % |
+| DDoS LOIC-HTTP | 41.9% | FTP-BruteForce | 37.9% |
+| DoS Hulk | 21.2% | DDoS LOIC-HTTP | 32.3% |
+| DoS SlowHTTPTest | 20.7% | SSH-Bruteforce | 18.5% |
+| Infilteration | 12.2% | DoS GoldenEye | 6.4% |
+| Bot | 3.1% | DoS Slowloris | 4.5% |
 
-Por eso se baraja el fichero completo con `random.seed(42)` antes de aplicar el
-pipeline: así validación y test son muestras i.i.d. del mismo dataset y el umbral
-se selecciona sobre la misma distribución que se evalúa.
+The entire file is therefore shuffled with `random.seed(42)` before running
+the pipeline. This makes the validation and test sets i.i.d. samples from the
+same dataset, so the threshold is selected on the distribution used for evaluation.
 
-## Configuración
+## Configuration
 
-Parámetros comunes:
+Common parameters:
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
 | `FILENAME` | `/tmp/opencode/NF-CSE-CIC-IDS2018-shuffled.csv` |
 | `TYPE_IP` | `IPv4` |
 | `SIGNIFICANT_PORT` | `False` |
 | `BENIGN_FLOWS_ADDITIONAL` | `0` |
-| `FLOWS_TRAIN_SCALER` | `1.000` |
-| `FLOWS_TRAIN_OML` | `100.000` |
+| `FLOWS_TRAIN_SCALER` | `1,000` |
+| `FLOWS_TRAIN_OML` | `100,000` |
 | `VALIDATION_RATIO` | `0.5` |
 | `SELECTION_METRIC` | `f1` |
-| Modelo | `QuantileFilter(OneClassSVM(nu, intercept_lr=InverseScaling(lr)), q)` |
-| Selección | mejor F1 sobre validación; test evaluado una sola vez |
+| Model | `QuantileFilter(OneClassSVM(nu, intercept_lr=InverseScaling(lr)), q)` |
+| Selection | best validation F1; test set evaluated once |
 
-### Configuración base (la del artículo para UNSW v1)
+### Baseline configuration (from the paper for UNSW v1)
 
 `MaxAbsScaler`, ν = 0.05, q = 0.99, lr = 0.1.
 
-### Rejilla de hiperparámetros
+### Hyperparameter grid
 
-48 combinaciones:
+48 combinations:
 
-| Parámetro | Valores |
+| Parameter | Values |
 |---|---|
 | `scaling_type` | `MaxAbsScaler`, `StandardScaler` |
 | `nu_value` | 0.05, 0.2, 0.5 |
 | `q_value` | 0.5, 0.7, 0.9, 0.99 |
 | `learning_rate` | 0.1, 0.3 |
 
-## Resultados
+## Results
 
-### Configuración base del artículo
+### Baseline configuration from the paper
 
-| Conjunto | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
+| Set | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
 |---|---:|---:|---:|---:|---:|---:|
-| Validación | 38,4633 % | 2,3036 % | 25,3771 % | 8,3220 % | 3,6083 % | 11.739 / 380.280 / 129.322 / 497.863 |
-| **Test (held-out)** | **38,4085 %** | **2,3903 %** | **25,5733 %** | **8,5479 %** | **3,7359 %** | 12.181 / 379.279 / 130.322 / 497.420 |
+| Validation | 38.4633% | 2.3036% | 25.3771% | 8.3220% | 3.6083% | 11,739 / 380,280 / 129,322 / 497,863 |
+| **Test (held-out)** | **38.4085%** | **2.3903%** | **25.5733%** | **8.5479%** | **3.7359%** | 12,181 / 379,279 / 130,322 / 497,420 |
 
-Tiempos: entrenamiento 0,55 s; test 5,58 s (0,0055 ms/flujo).
+Timings: training 0.55 s; testing 5.58 s (0.0055 ms/flow).
 
-Con los hiperparámetros que funcionan en UNSW, el SVM **no detecta
-prácticamente nada** en CIC y aun así marca un 25 % de benignos como anómalos.
+With the hyperparameters that work on UNSW, the SVM **detects almost no
+anomalies** on CIC and still flags 25% of benign flows as anomalous.
 
-### Rejilla de hiperparámetros (validación)
+### Hyperparameter grid (validation)
 
-Top 10 configuraciones por F1 de validación:
-
-| Scaler | ν | q | lr | Accuracy | Recall | FPR | Precision | F1 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| StandardScaler | 0.5 | 0.9 | 0.3 | 78,0882 % | 69,7566 % | 13,5802 % | 83,7044 % | **76,0967 %** |
-| StandardScaler | 0.5 | 0.9 | 0.1 | 77,9908 % | 69,6218 % | 13,6403 % | 83,6177 % | 75,9806 % |
-| StandardScaler | 0.5 | 0.7 | 0.3 | 73,1225 % | 83,6333 % | 37,3884 % | 69,1060 % | 75,6788 % |
-| StandardScaler | 0.5 | 0.7 | 0.1 | 73,0028 % | 83,3525 % | 37,3470 % | 69,0579 % | 75,5348 % |
-| StandardScaler | 0.2 | 0.7 | 0.3 | 71,5083 % | 79,2128 % | 36,1963 % | 68,6365 % | 73,5464 % |
-| StandardScaler | 0.2 | 0.7 | 0.1 | 71,4213 % | 78,8900 % | 36,0473 % | 68,6374 % | 73,4074 % |
-| StandardScaler | 0.05 | 0.7 | 0.3 | 70,2814 % | 77,0866 % | 36,5238 % | 67,8517 % | 72,1750 % |
-| StandardScaler | 0.05 | 0.7 | 0.1 | 68,0461 % | 74,7101 % | 38,6178 % | 65,9238 % | 70,0425 % |
-| StandardScaler | 0.2 | 0.5 | 0.1 | 55,3691 % | 95,9290 % | 85,1908 % | 52,9644 % | 68,2478 % |
-| StandardScaler | 0.5 | 0.5 | 0.3 | 54,4164 % | 97,4586 % | 88,6258 % | 52,3733 % | 68,1328 % |
-
-Mejor configuración por escalador:
+Top 10 configurations by validation F1:
 
 | Scaler | ν | q | lr | Accuracy | Recall | FPR | Precision | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| MaxAbsScaler | 0.05 | 0.5 | 0.1 | 49,6007 % | 98,3526 % | 99,1513 % | 49,7978 % | 66,1185 % |
-| **StandardScaler** | **0.5** | **0.9** | **0.3** | **78,0882 %** | **69,7566 %** | **13,5802 %** | **83,7044 %** | **76,0967 %** |
+| StandardScaler | 0.5 | 0.9 | 0.3 | 78.0882% | 69.7566% | 13.5802% | 83.7044% | **76.0967%** |
+| StandardScaler | 0.5 | 0.9 | 0.1 | 77.9908% | 69.6218% | 13.6403% | 83.6177% | 75.9806% |
+| StandardScaler | 0.5 | 0.7 | 0.3 | 73.1225% | 83.6333% | 37.3884% | 69.1060% | 75.6788% |
+| StandardScaler | 0.5 | 0.7 | 0.1 | 73.0028% | 83.3525% | 37.3470% | 69.0579% | 75.5348% |
+| StandardScaler | 0.2 | 0.7 | 0.3 | 71.5083% | 79.2128% | 36.1963% | 68.6365% | 73.5464% |
+| StandardScaler | 0.2 | 0.7 | 0.1 | 71.4213% | 78.8900% | 36.0473% | 68.6374% | 73.4074% |
+| StandardScaler | 0.05 | 0.7 | 0.3 | 70.2814% | 77.0866% | 36.5238% | 67.8517% | 72.1750% |
+| StandardScaler | 0.05 | 0.7 | 0.1 | 68.0461% | 74.7101% | 38.6178% | 65.9238% | 70.0425% |
+| StandardScaler | 0.2 | 0.5 | 0.1 | 55.3691% | 95.9290% | 85.1908% | 52.9644% | 68.2478% |
+| StandardScaler | 0.5 | 0.5 | 0.3 | 54.4164% | 97.4586% | 88.6258% | 52.3733% | 68.1328% |
 
-`MaxAbsScaler` es inviable en CIC: su mejor configuración marca el **99,15 %**
-de los benignos como anómalos (F1 66,12 %). La causa es la disparidad de escalas
-del vector de características, porque el escalador divide cada columna por su
-máximo absoluto:
+Best configuration by scaler:
 
-| Característica | Valor máximo observado |
+| Scaler | ν | q | lr | Accuracy | Recall | FPR | Precision | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MaxAbsScaler | 0.05 | 0.5 | 0.1 | 49.6007% | 98.3526% | 99.1513% | 49.7978% | 66.1185% |
+| **StandardScaler** | **0.5** | **0.9** | **0.3** | **78.0882%** | **69.7566%** | **13.5802%** | **83.7044%** | **76.0967%** |
+
+`MaxAbsScaler` is unsuitable for CIC: its best configuration flags **99.15%**
+of benign flows as anomalous (66.12% F1). The features have very different
+scales, and the scaler divides each column by its absolute maximum:
+
+| Feature | Maximum observed value |
 |---|---:|
-| IP (entero) | 4.294.967.295 |
-| OUT_BYTES | 214.122.854 |
-| IN_BYTES | 24.371.270 |
-| FLOW_DURATION_MILLISECONDS | 4.294.967 |
-| Puertos | 65.535 |
+| IP (integer) | 4,294,967,295 |
+| OUT_BYTES | 214,122,854 |
+| IN_BYTES | 24,371,270 |
+| FLOW_DURATION_MILLISECONDS | 4,294,967 |
+| Ports | 65,535 |
 | PROTOCOL | 58 |
 
-Tras `MaxAbsScaler`, las IPs ocupan el rango 0–1 mientras que los bytes y la
-duración típicos quedan en el orden de 10⁻⁶. El hiperplano del SVM queda
-dominado por las IPs y las características de tráfico pierden peso.
+After applying `MaxAbsScaler`, IP addresses span 0–1, while typical byte counts
+and durations are on the order of 10⁻⁶. IP addresses dominate the SVM hyperplane,
+reducing the influence of the traffic features.
 
-### Configuración seleccionada y test held-out
+### Selected configuration and held-out test results
 
-Configuración elegida en validación por F1: **`StandardScaler`, ν = 0.5,
+The configuration selected by validation F1 is **`StandardScaler`, ν = 0.5,
 q = 0.9, lr = 0.3**.
 
-| Conjunto | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
+| Set | Accuracy | Recall | FPR | Precision | F1 | TP / TN / FP / FN |
 |---|---:|---:|---:|---:|---:|---:|
-| Validación | 78,0882 % | 69,7566 % | 13,5802 % | 83,7044 % | 76,0967 % | 355.481 / 440.397 / 69.205 / 154.121 |
-| **Test (held-out)** | **78,0588 %** | **69,6272 %** | **13,5096 %** | **83,7502 %** | **76,0385 %** | 354.821 / 440.756 / 68.845 / 154.780 |
+| Validation | 78.0882% | 69.7566% | 13.5802% | 83.7044% | 76.0967% | 355,481 / 440,397 / 69,205 / 154,121 |
+| **Test (held-out)** | **78.0588%** | **69.6272%** | **13.5096%** | **83.7502%** | **76.0385%** | 354,821 / 440,756 / 68,845 / 154,780 |
 
-Tiempos: entrenamiento 0,50 s; test 4,53 s (**0,0044 ms/flujo**).
+Timings: training 0.50 s; testing 4.53 s (**0.0044 ms/flow**).
 
-Validación y test coinciden (F1 76,0967 % vs 76,0385 %), así que el resultado es
-estable para este split.
+Validation and test results agree (76.0967% vs. 76.0385% F1), so the result
+is stable for this split.
 
-### Mejor configuración con FPR ≤ 3,1 %
+### Best configuration with FPR ≤ 3.1%
 
-Si se impone el objetivo de FPR del artículo (< 3,1 %), lo mejor que da el SVM
-es:
+Under the paper's FPR target (< 3.1%), the best SVM result is:
 
 | Scaler | ν | q | lr | Accuracy | Recall | FPR | Precision | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| StandardScaler | 0.5 | 0.99 | 0.1 | 69,3486 % | 41,7112 % | 3,0139 % | 93,2612 % | 57,6419 % |
+| StandardScaler | 0.5 | 0.99 | 0.1 | 69.3486% | 41.7112% | 3.0139% | 93.2612% | 57.6419% |
 
-Es decir: para bajar el FPR al objetivo hay que renunciar a más de la mitad del
-recall (41,71 %). No hay un punto de operación con recall alto y FPR bajo.
+Meeting the FPR target means losing more than half the recall (leaving 41.71%).
+There is no operating point with both high recall and low FPR.
 
-## Comparación con SAD, LODA y UNSW
+## Comparison with SAD, LODA, and UNSW
 
-Todos los valores de CIC corresponden al mismo fichero barajado (semilla 42) y
-al mismo esquema de particiones.
+All CIC values use the same shuffled file (seed 42) and the same splitting scheme.
 
-> **Nota (2026-11-10).** Los valores de SAD y LODA de esta tabla corresponden al
-> protocolo anterior. SAD se considera inválido y sus artefactos se eliminaron.
-> LODA se ha reevaluado con el protocolo online y `Normalizer`, `n_bins=5`,
-> `n_random_cuts=100`: F1 90,64 ± 3,24 %, FPR 11,19 ± 9,54 %
-> (`resultados_loda_cic_ids2018.md`). La comparación con One-Class SVM debe
-> interpretarse con esa cautela.
+> **Note (2026-11-10).** The SAD and LODA values in this table use the previous
+> protocol. The SAD results are considered invalid, and their artifacts were
+> removed. LODA was reevaluated with the online protocol and `Normalizer`,
+> `n_bins=5`, and `n_random_cuts=100`: F1 90.64 ± 3.24%, FPR 11.19 ± 9.54%
+> (`resultados_loda_cic_ids2018.md`). Interpret the comparison with One-Class
+> SVM in light of these differences.
 
-| Dataset | Modelo | Accuracy | Recall | FPR | Precision | F1 |
+| Dataset | Model | Accuracy | Recall | FPR | Precision | F1 |
 |---|---|---:|---:|---:|---:|---:|
-| NF-CSE-CIC-IDS2018 | **SAD** (MaxAbs, 100 cortes) | 91,1695 % | 89,1384 % | 6,7994 % | 92,9127 % | **90,9864 %** |
-| NF-CSE-CIC-IDS2018 | LODA (Standard, 100 cortes) | 81,9831 % | 94,1362 % | 30,1701 % | 75,7292 % | 83,9354 % |
-| NF-CSE-CIC-IDS2018 | **One-Class SVM** (Standard, ν=0.5, q=0.9, lr=0.3) | 78,0588 % | 69,6272 % | 13,5096 % | 83,7502 % | **76,0385 %** |
-| NF-UNSW-NB15 | One-Class SVM | 97,7703 % | 99,5007 % | 3,9601 % | 96,1724 % | 97,8081 % |
-| NF-UNSW-NB15-v2 | One-Class SVM | 99,7514 % | 99,5210 % | 0,0182 % | 99,9817 % | 99,7491 % |
+| NF-CSE-CIC-IDS2018 | **SAD** (MaxAbs, 100 cuts) | 91.1695% | 89.1384% | 6.7994% | 92.9127% | **90.9864%** |
+| NF-CSE-CIC-IDS2018 | LODA (Standard, 100 cuts) | 81.9831% | 94.1362% | 30.1701% | 75.7292% | 83.9354% |
+| NF-CSE-CIC-IDS2018 | **One-Class SVM** (Standard, ν=0.5, q=0.9, lr=0.3) | 78.0588% | 69.6272% | 13.5096% | 83.7502% | **76.0385%** |
+| NF-UNSW-NB15 | One-Class SVM | 97.7703% | 99.5007% | 3.9601% | 96.1724% | 97.8081% |
+| NF-UNSW-NB15-v2 | One-Class SVM | 99.7514% | 99.5210% | 0.0182% | 99.9817% | 99.7491% |
 
-Los valores de SAD y LODA proceden de `resultados_sad_cic_ids2018.md` y
-`resultados_loda_cic_ids2018.md`; los de UNSW, de
-`resultados_split_entrenamiento_validacion_test.md` (media de 12 ejecuciones).
-La comparación es orientativa: en UNSW el split es el posicional del pipeline,
-mientras que en CIC el fichero está barajado.
+The SAD and LODA values come from `resultados_sad_cic_ids2018.md` and
+`resultados_loda_cic_ids2018.md`; the UNSW values come from
+`resultados_split_entrenamiento_validacion_test.md` (means across 12 runs).
+The comparison is approximate: UNSW uses the pipeline's positional split,
+while the CIC file is shuffled.
 
-## Observaciones
+## Observations
 
-1. **El One-Class SVM es el peor de los tres modelos en CIC.** Con la mejor
-   configuración de la rejilla obtiene F1 76,04 %, frente a 83,94 % de LODA y
-   90,99 % de SAD. El buen resultado en UNSW no se transfiere a CIC.
-2. **Los hiperparámetros del artículo no son transferibles.** La configuración
-   base de UNSW v1 (MaxAbs, ν=0.05, q=0.99, lr=0.1) da F1 3,74 % en CIC. Hay que
-   reajustar por dataset; si no, la comparación es engañosa.
-3. **`MaxAbsScaler` es inviable en CIC.** Su mejor configuración tiene FPR
-   99,15 %. La disparidad de escalas (IPs del orden de 10⁹ frente a bytes
-   típicos del orden de 10²) hace que, tras dividir cada columna por su máximo,
-   el hiperplano quede dominado por las IPs y las características de tráfico
-   pierdan peso. En UNSW el mismo escalador funciona bien, así que el problema
-   es la combinación de escalado y heterogeneidad del benigno en CIC, no el
-   escalador por sí solo.
-4. **El modelo de River es lineal.** `OneClassSVM` no usa kernel, así que solo
-   puede trazar un hiperplano. El tráfico benigno de CIC es mucho más
-   heterogéneo (servicios, días y capturas distintas) y un hiperplano no lo
-   separa. SAD, que evalúa cada característica por separado, se adapta mejor.
-5. **No hay punto de operación bueno.** La configuración que maximiza F1 tiene
-   un FPR del 13,51 %. Para cumplir el objetivo de FPR < 3,1 % hay que aceptar un
-   recall del 41,71 % (F1 57,64 %).
-6. **La selección por F1 sobre un conjunto balanceado 50/50 favorece
-   configuraciones con FPR alto.** Con q bajo el modelo marca casi todo y el F1
-   sube artificialmente. Conviene reportar también el punto con FPR restringido.
-7. **Una sola ejecución.** No se reporta media ± desviación típica. Además, el
-   orden interno de los conjuntos no se fijó (`.sample(frac=1)` sin semilla),
-   como en `resultados_split_entrenamiento_validacion_test.md`, así que los
-   valores pueden variar ligeramente entre ejecuciones.
-8. **Validación y test están balanceados al 50 %.** El FPR y el recall deben
-   interpretarse con esa proporción; en tráfico real, mucho más desbalanceado,
-   la precisión sería menor.
+1. **One-Class SVM is the worst of the three models on CIC.** The best
+   configuration in the grid achieves 76.04% F1, compared with 83.94% for LODA
+   and 90.99% for SAD. Its good performance on UNSW does not carry over to CIC.
+2. **The paper's hyperparameters do not transfer.** The UNSW v1 baseline
+   (MaxAbs, ν=0.05, q=0.99, lr=0.1) achieves 3.74% F1 on CIC. The comparison
+   is misleading unless hyperparameters are retuned for each dataset.
+3. **`MaxAbsScaler` is unsuitable for CIC.** Even its best configuration has a
+   99.15% FPR. Because feature scales differ (IP addresses on the order of
+   10⁹ versus typical byte counts on the order of 10²), dividing each column
+   by its maximum leaves IP addresses dominating the hyperplane and reduces
+   the influence of the traffic features. The same scaler works well on UNSW,
+   so the problem is the interaction between scaling and the heterogeneity of
+   benign CIC traffic.
+4. **River's model is linear.** `OneClassSVM` does not use a kernel, so it can
+   draw only one hyperplane. Benign CIC traffic is much more heterogeneous
+   (different services, days, and captures), and one hyperplane cannot
+   separate it. SAD adapts better by evaluating each feature separately.
+5. **No operating point performs well on both metrics.** The configuration
+   that maximizes F1 has a 13.51% FPR. Meeting the FPR target of < 3.1% means
+   accepting 41.71% recall (57.64% F1).
+6. **Selecting by F1 on a balanced 50/50 set favors high-FPR configurations.**
+   At low q, the model flags almost everything, artificially inflating F1.
+   The operating point with the FPR constraint should also be reported.
+7. **One run.** No mean ± standard deviation is reported. The order within each
+   set was not fixed (`.sample(frac=1)` without a seed), as in
+   `resultados_split_entrenamiento_validacion_test.md`, so the values may vary
+   slightly between runs.
+8. **The validation and test sets are balanced 50/50.** FPR and recall should
+   be interpreted in that context. Precision would be lower in real, much more
+   imbalanced traffic.
 
-## Reproducibilidad
+## Reproducibility
 
-Crear el fichero barajado:
+Create the shuffled file:
 
 ```python
 import random
@@ -281,7 +277,7 @@ with dst.open('w', newline='') as f:
     f.writelines(rows)
 ```
 
-Configuración base:
+Baseline configuration:
 
 ```yaml
 FILENAME: '/tmp/opencode/NF-CSE-CIC-IDS2018-shuffled.csv'
@@ -295,7 +291,7 @@ VALIDATION_RATIO: 0.5
 SELECTION_METRIC: 'f1'
 ```
 
-Rejilla:
+Grid:
 
 ```yaml
 scaling_type: ['MaxAbsScaler', 'StandardScaler']
@@ -304,8 +300,8 @@ q_value: [0.5, 0.7, 0.9, 0.99]
 learning_rate: [0.1, 0.3]
 ```
 
-Ejecutar desde un directorio que contenga el `config.yaml` (el módulo lo lee de
-`config.yaml` en el directorio de trabajo):
+Run from a directory containing `config.yaml` (the module reads it from the
+working directory):
 
 ```bash
 cd /tmp/opencode/run_cic_ocsvm
@@ -314,26 +310,24 @@ MPLBACKEND=Agg PYTHONPATH="/home/alberto/Online machine learning/codigo-paper-om
   -u -c "import hyperparameter_optimization as hp; hp.main()"
 ```
 
-Para que la ejecución sea completamente determinista, añadir
-`import numpy as np; np.random.seed(42)` antes de `hp.main()`; el resto de la
-partición ya queda fijado por el CSV barajado.
+To make the run fully deterministic, add `import numpy as np; np.random.seed(42)`
+before `hp.main()`. The rest of the split is fixed by the shuffled CSV.
 
-Artefactos de esta ejecución: `/tmp/opencode/run_cic_ocsvm/run.log` (configuración
-base), `/tmp/opencode/run_cic_ocsvm/grid.log` (rejilla) y los plots generados en
-ese mismo directorio.
+Run artifacts: `/tmp/opencode/run_cic_ocsvm/run.log` (baseline configuration),
+`/tmp/opencode/run_cic_ocsvm/grid.log` (grid search), and plots generated in
+the same directory.
 
-## Repeticiones multisemilla en CIC
+## Multi-seed runs on CIC
 
-Los resultados de este documento corresponden a una sola ejecución. La
-evaluación con 12 semillas sobre el mismo CSV barajado (partición fija, solo
-cambia el orden interno de los conjuntos) y con la configuración fija
-`StandardScaler`, ν = 0.5, q = 0.9, lr = 0.3 está en
-`resultados_multisemilla_cic_ids2018.md`. Resumen de test (media ± desviación
-típica, n = 12):
+This document reports a single run. The evaluation with 12 seeds uses the
+same shuffled CSV (a fixed split with only the order within sets changing)
+and the fixed configuration `StandardScaler`, ν = 0.5, q = 0.9, lr = 0.3.
+It is documented in `resultados_multisemilla_cic_ids2018.md`. Test summary
+(mean ± standard deviation, n = 12):
 
 | Dataset | Accuracy | Recall | FPR | F1 |
 |---|---:|---:|---:|---:|
-| NF-CSE-CIC-IDS2018 | 78,0002 ± 0,0524 % | 69,7872 ± 0,1731 % | 13,7869 ± 0,1735 % | 76,0316 ± 0,0714 % |
+| NF-CSE-CIC-IDS2018 | 78.0002 ± 0.0524% | 69.7872 ± 0.1731% | 13.7869 ± 0.1735% | 76.0316 ± 0.0714% |
 
-La desviación es muy pequeña: la ejecución individual (F1 76,04 %) es
-representativa del rendimiento medio con esta configuración.
+The standard deviation is very small: the single run (76.04% F1) is
+representative of the mean performance with this configuration.

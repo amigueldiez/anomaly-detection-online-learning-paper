@@ -1,18 +1,18 @@
-# Resultados y parámetros: split entrenamiento / validación / test
+# Results and parameters: training, validation, and test split
 
-Resultados de las ejecuciones del pipeline `hyperparameter_optimization.py` con el
-split disjunto scaler / entrenamiento / validación / test.
+Results from runs of the `hyperparameter_optimization.py` pipeline with
+disjoint scaler, training, validation, and test sets.
 
-## Metadatos
+## Metadata
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Fecha de ejecución | 2026-10-22 |
-| Rama | `feature/train-validation-test-split` |
+| Run date | 2026-10-22 |
+| Branch | `feature/train-validation-test-split` |
 | Commit | `0b97074` (*Add paper/ directory to .gitignore*) |
 | Script | `hyperparameter_optimization.py` |
-| Ejecuciones | 12 por dataset (procesos independientes) |
-| Semilla | No fijada; cada ejecución baraja el orden de los flujos |
+| Runs | 12 per dataset (separate processes) |
+| Seed | No fixed seed; each run shuffles the flow order |
 | Python | 3.12.3 |
 | river | 0.21.1 |
 | pandas | 2.2.2 |
@@ -20,16 +20,16 @@ split disjunto scaler / entrenamiento / validación / test.
 
 ## Dataset
 
-| Dataset | Flujos totales | Benignos | Anomalías |
+| Dataset | Total flows | Benign flows | Anomalies |
 |---|---:|---:|---:|
-| NF-UNSW-NB15 | 1.623.118 | 1.550.712 | 72.406 |
-| NF-UNSW-NB15-v2 | 2.390.275 | 2.295.222 | 95.053 |
+| NF-UNSW-NB15 | 1,623,118 | 1,550,712 | 72,406 |
+| NF-UNSW-NB15-v2 | 2,390,275 | 2,295,222 | 95,053 |
 
-## Parámetros
+## Parameters
 
-Parámetros comunes:
+Common parameters:
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
 | `TYPE_IP` | `IPv4` |
 | `SIGNIFICANT_PORT` | `False` |
@@ -41,77 +41,76 @@ Parámetros comunes:
 | `FLOWS_TRAIN_OML` | `100000` |
 | `VALIDATION_RATIO` | `0.5` |
 | `SELECTION_METRIC` | `f1` |
-| `logs_save` | `[]` (sin ficheros de log durante estas ejecuciones) |
+| `logs_save` | `[]` (no log files for these runs) |
 
-Learning rate por dataset:
+Learning rate by dataset:
 
 | Dataset | `learning_rate` |
 |---|---:|
 | NF-UNSW-NB15 | `0.1` |
 | NF-UNSW-NB15-v2 | `0.3` |
 
-Características utilizadas (`FEATURES`):
+Features used (`FEATURES`):
 
 ```text
 IPV4_SRC_ADDR, IPV4_DST_ADDR, L4_DST_PORT, L4_SRC_PORT, PROTOCOL,
 IN_BYTES, OUT_BYTES, FLOW_DURATION_MILLISECONDS, Label
 ```
 
-Ficheros de datos:
+Data files:
 
 - `NF-UNSW-NB15`: `/home/alberto/Online machine learning/NF-UNSW-NB15.csv`
 - `NF-UNSW-NB15-v2`: `/home/alberto/Online machine learning/NF-UNSW-NB15-v2.csv`
 
-## Particiones
+## Splits
 
-Los cuatro conjuntos son disjuntos. El escalador se ajusta solo con el conjunto
-de escalado y se actualiza durante el entrenamiento; validación y test solo se
-transforman. Validación y test están balanceados al 50 % (mismo número de
-benignos y anomalías).
+The four sets are disjoint. The scaler is fitted only on the scaler set and
+updated during training. The validation and test sets are only transformed.
+Both are balanced 50/50 (equal numbers of benign flows and anomalies).
 
-| Dataset | Escalador | Entrenamiento | Validación (benignos/anomalías) | Test (benignos/anomalías) |
+| Dataset | Scaler | Training | Validation (benign/anomalous) | Test (benign/anomalous) |
 |---|---:|---:|---:|---:|
-| NF-UNSW-NB15 | 1.000 | 100.000 | 36.203 / 36.203 | 36.203 / 36.203 |
-| NF-UNSW-NB15-v2 | 1.000 | 100.000 | 47.526 / 47.526 | 47.527 / 47.527 |
+| NF-UNSW-NB15 | 1,000 | 100,000 | 36,203 / 36,203 | 36,203 / 36,203 |
+| NF-UNSW-NB15-v2 | 1,000 | 100,000 | 47,526 / 47,526 | 47,527 / 47,527 |
 
-## Resultados agregados (media ± desviación típica, n = 12)
+## Aggregate results (mean ± standard deviation, n = 12)
 
 ### NF-UNSW-NB15
 
-Configuración: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.1`.
+Configuration: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.1`.
 
-| Métrica | Validación | Test |
+| Metric | Validation | Test |
 |---|---:|---:|
-| Accuracy | 98.4114 ± 0.1064 % | 97.7703 ± 0.1057 % |
-| Recall | 99.4413 ± 0.2182 % | 99.5007 ± 0.2249 % |
-| FPR | 2.6186 ± 0.0077 % | 3.9601 ± 0.0140 % |
-| Precision | 97.4343 ± 0.0052 % | 96.1724 ± 0.0053 % |
-| F1 | 98.4275 ± 0.1070 % | 97.8081 ± 0.1064 % |
+| Accuracy | 98.4114 ± 0.1064% | 97.7703 ± 0.1057% |
+| Recall | 99.4413 ± 0.2182% | 99.5007 ± 0.2249% |
+| FPR | 2.6186 ± 0.0077% | 3.9601 ± 0.0140% |
+| Precision | 97.4343 ± 0.0052% | 96.1724 ± 0.0053% |
+| F1 | 98.4275 ± 0.1070% | 97.8081 ± 0.1064% |
 
 ### NF-UNSW-NB15-v2
 
-Configuración: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.3`.
+Configuration: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.3`.
 
-| Métrica | Validación | Test |
+| Metric | Validation | Test |
 |---|---:|---:|
-| Accuracy | 99.8211 ± 0.3329 % | 99.7514 ± 0.4200 % |
-| Recall | 99.6544 ± 0.6710 % | 99.5210 ± 0.8463 % |
-| FPR | 0.0123 ± 0.0073 % | 0.0182 ± 0.0082 % |
-| Precision | 99.9877 ± 0.0073 % | 99.9817 ± 0.0082 % |
-| F1 | 99.8197 ± 0.3362 % | 99.7491 ± 0.4254 % |
+| Accuracy | 99.8211 ± 0.3329% | 99.7514 ± 0.4200% |
+| Recall | 99.6544 ± 0.6710% | 99.5210 ± 0.8463% |
+| FPR | 0.0123 ± 0.0073% | 0.0182 ± 0.0082% |
+| Precision | 99.9877 ± 0.0073% | 99.9817 ± 0.0082% |
+| F1 | 99.8197 ± 0.3362% | 99.7491 ± 0.4254% |
 
-### Tiempos de ejecución
+### Run times
 
-| Dataset | Entrenamiento (100.000 flujos) | Test | µs/flujo en test |
+| Dataset | Training (100,000 flows) | Test | µs/flow in testing |
 |---|---:|---:|---:|
 | NF-UNSW-NB15 | 1.0249 ± 0.0211 s | 0.5299 ± 0.0123 s | 7.32 |
 | NF-UNSW-NB15-v2 | 1.0213 ± 0.0149 s | 0.7045 ± 0.0140 s | 7.41 |
 
-## Resultados por ejecución (test)
+## Per-run results (test)
 
 ### NF-UNSW-NB15
 
-| Ejecución | Accuracy (%) | Recall (%) | FPR (%) | Precision (%) | F1 (%) |
+| Run | Accuracy (%) | Recall (%) | FPR (%) | Precision (%) | F1 (%) |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 97.8980 | 99.7680 | 3.9720 | 96.1712 | 97.9366 |
 | 2 | 97.8040 | 99.5774 | 3.9693 | 96.1667 | 97.8423 |
@@ -128,7 +127,7 @@ Configuración: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.3`.
 
 ### NF-UNSW-NB15-v2
 
-| Ejecución | Accuracy (%) | Recall (%) | FPR (%) | Precision (%) | F1 (%) |
+| Run | Accuracy (%) | Recall (%) | FPR (%) | Precision (%) | F1 (%) |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 99.3961 | 98.8028 | 0.0105 | 99.9894 | 99.3925 |
 | 2 | 99.9695 | 99.9663 | 0.0274 | 99.9726 | 99.9695 |
@@ -143,50 +142,49 @@ Configuración: `MaxAbsScaler`, ν = 0.05, q = 0.99, learning rate = `0.3`.
 | 11 | 99.9884 | 100.0000 | 0.0231 | 99.9769 | 99.9884 |
 | 12 | 99.9695 | 99.9516 | 0.0126 | 99.9874 | 99.9695 |
 
-## Observaciones
+## Observations
 
-1. **NF-UNSW-NB15: el test es peor que la validación.** La accuracy baja de
-   98.4114 % a 97.7703 % y el FPR sube de 2.6186 % a 3.9601 %. La desviación
-   entre ejecuciones es muy pequeña (0.0140 puntos de FPR), por lo que la
-   diferencia es sistemática y no ruido de muestreo. Los benignos de validación
-   y test son bloques consecutivos del CSV (filas aproximadas 109k–148k y
-   148k–186k), mientras que las anomalías se reparten por todo el fichero, lo
-   que introduce una deriva entre ambos bloques.
+1. **NF-UNSW-NB15: test performance is worse than validation performance.**
+   Accuracy drops from 98.4114% to 97.7703%, and FPR rises from 2.6186%
+   to 3.9601%. The FPR standard deviation across runs is very small
+   (0.0140 percentage points), so the difference is systematic rather than
+   sampling noise. Benign validation and test flows come from consecutive CSV
+   blocks (approximately rows 109k–148k and 148k–186k), while anomalies are
+   spread across the file, introducing drift between the two blocks.
 
-2. **Las 12 ejecuciones no remuestrean la partición.** `split_flows` fija la
-   pertenencia de cada flujo a scaler/entrenamiento/validación/test y solo
-   baraja el orden dentro de cada conjunto. Por tanto, la desviación típica
-   refleja el efecto del orden del aprendizaje online, no la variabilidad de
-   la partición. Para errores de barra representativos del split habría que
-   repetir con particiones aleatorias distintas.
+2. **The 12 runs use the same split.** `split_flows` fixes the assignment of
+   each flow to the scaler, training, validation, or test set and shuffles only
+   the order within each set. The standard deviation therefore reflects the
+   effect of the online learning order rather than variability of the split.
+   To obtain error bars that reflect split variability, repeat the experiment
+   with different randomized splits.
 
-3. **NF-UNSW-NB15-v2 es casi perfecto de media pero inestable.** En 4 de las
-   12 ejecuciones el recall de test cae a 97.20–99.58 % (umbral demasiado alto,
-   FPR próximo a 0), mientras que en las otras 8 ronda el 99.9 %. De ahí la
-   desviación de 0.8463 puntos en recall. Un umbral congelado o calibrado sobre
-   benignos de validación podría estabilizar este comportamiento.
+3. **NF-UNSW-NB15-v2 is nearly perfect on average but unstable.** In 4 of the
+   12 runs, test recall drops to 97.20–99.58% (the threshold is too high and
+   FPR is near zero), while it is around 99.9% in the other 8. This explains
+   the recall standard deviation of 0.8463 percentage points. A frozen
+   threshold or one calibrated on benign validation flows might make the
+   results more stable.
 
-4. **Implicaciones para el abstract.** Para v2 se cumple accuracy > 98 % y
-   FPR < 3.1 %, pero el recall medio es 99.5210 %, no 100 % (solo 1 de las 12
-   ejecuciones dio exactamente 100 %). Para v1, con el nuevo split, la
-   accuracy de test es 97.7703 % y el FPR 3.9601 %, por lo que las cifras
-   globales del abstract deben matizarse.
+4. **Implications for the abstract.** v2 meets accuracy > 98% and FPR < 3.1%,
+   but mean recall is 99.5210%; only 1 of the 12 runs achieved exactly 100%.
+   With the new split, v1 test accuracy is 97.7703% and FPR is 3.9601%, so
+   the overall figures in the abstract need qualification.
 
-5. **Selección de hiperparámetros.** Solo se evaluó una combinación por
-   dataset, por lo que la fase de selección sobre validación es trivial. Para
-   confirmar que estas configuraciones siguen siendo las mejores con el nuevo
-   split hay que ejecutar la rejilla completa.
+5. **Hyperparameter selection.** Only one combination was evaluated per dataset,
+   so the validation selection phase is trivial. To confirm that these remain
+   the best configurations with the new split, run the full grid search.
 
-## Reproducibilidad
+## Reproducibility
 
-Cada ejecución se lanzó como un proceso nuevo con el `config.yaml`
-correspondiente (una combinación por dataset):
+Each run started as a new process with the corresponding `config.yaml` (one
+combination per dataset):
 
 ```bash
 python3 hyperparameter_optimization.py
 ```
 
-Los logs resumidos de las 12 ejecuciones utilizados para este documento están en:
+The summary logs for the 12 runs used in this document are in:
 
 - `/tmp/oml_runs/nf15/summary.log`
 - `/tmp/oml_runs/nf15v2/summary.log`
