@@ -1,0 +1,50 @@
+{
+  "dataset": "/tmp/opencode/NF-CSE-CIC-IDS2018-shuffled.csv",
+  "model": "OneClassSVM+QuantileFilter",
+  "scaling_type": "StandardScaler",
+  "nu": 0.5,
+  "q": 0.9,
+  "learning_rate": 0.3,
+  "seed": 4,
+  "flows_train_oml": 100000,
+  "selected_q": 0.9,
+  "validation": {
+    "tp": 355389,
+    "tn": 441491,
+    "fp": 68111,
+    "fn": 154213,
+    "accuracy": 0.7818650633239272,
+    "precision": 0.8391711924439197,
+    "recall": 0.6973854105753117,
+    "false_positive": 0.13365528392745712,
+    "f1": 0.76173665901477
+  },
+  "test": {
+    "tp": 355508,
+    "tn": 439128,
+    "fp": 70473,
+    "fn": 154093,
+    "accuracy": 0.7796648750689265,
+    "precision": 0.8345630438916289,
+    "recall": 0.6976202950936125,
+    "false_positive": 0.13829054495575951,
+    "f1": 0.7599718677785592
+  },
+  "timings": {
+    "training_seconds": 0.5075974464416504,
+    "validation_seconds": 4.507343053817749,
+    "total_training_seconds": 0.5075974464416504,
+    "evaluation_seconds": 4.777313947677612,
+    "evaluation_ms_per_flow": 0.004687308254573296,
+    "evaluation_latency_ms": {
+      "count": 1019202,
+      "mean_ms": 0.002381791046328402,
+      "std_ms": 0.001633311705688301,
+      "min_ms": 0.00041,
+      "median_ms": 0.003657,
+      "p95_ms": 0.003848,
+      "p99_ms": 0.004078,
+      "max_ms": 0.050145
+    }
+  }
+}

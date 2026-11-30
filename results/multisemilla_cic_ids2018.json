@@ -1,0 +1,1989 @@
+{
+  "protocol": {
+    "num_executions": 12,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "split": "Pre-shuffled CSV with random.seed(42), so partition membership is fixed. The seed only changes the order inside the scaler/training/validation/test sets (and LODA random projections). The standard deviation measures the effect of the online learning order, not the variability of the partition.",
+    "datasets": {
+      "NF-CSE-CIC-IDS2018": "/tmp/opencode/NF-CSE-CIC-IDS2018-shuffled.csv"
+    },
+    "models": {
+      "SAD": "MaxAbsScaler, aggregation=max, threshold grid 0.0-10.0 sigma step 0.5",
+      "LODA": "Normalizer, n_bins=5, n_random_cuts=100",
+      "OCSVM": "StandardScaler, nu=0.5, q=0.9, learning_rate=0.3"
+    }
+  },
+  "results": {
+    "SAD": {
+      "NF-CSE-CIC-IDS2018": {
+        "script": "sad_detector.py",
+        "configuration": "MaxAbsScaler, aggregation=max, threshold grid 0.0-10.0 sigma step 0.5",
+        "selected_key": "selected_threshold",
+        "selected_label": "umbral (sigma)",
+        "selected_parameter": {
+          "mean": 3.0,
+          "std": 0.0
+        },
+        "validation": {
+          "accuracy": {
+            "mean": 0.911126558896289,
+            "std": 0.0001809145518156422
+          },
+          "recall": {
+            "mean": 0.8906839716746271,
+            "std": 0.0005454796965663302
+          },
+          "false_positive": {
+            "mean": 0.06843085388204913,
+            "std": 0.0003345927422850445
+          },
+          "precision": {
+            "mean": 0.9286522750998379,
+            "std": 0.00029415867054864687
+          },
+          "f1": {
+            "mean": 0.9092717813638918,
+            "std": 0.00021058561204161203
+          }
+        },
+        "test": {
+          "accuracy": {
+            "mean": 0.9119557915571855,
+            "std": 0.0002581207518306724
+          },
+          "recall": {
+            "mean": 0.8918658911579844,
+            "std": 0.00047035878752924547
+          },
+          "false_positive": {
+            "mean": 0.0679543080436132,
+            "std": 0.000427098917249315
+          },
+          "precision": {
+            "mean": 0.9292012140094276,
+            "std": 0.0004030606214384383
+          },
+          "f1": {
+            "mean": 0.9101507077971678,
+            "std": 0.0002689457475802076
+          }
+        },
+        "timings": {
+          "evaluation_latency_ms": {
+            "count": {
+              "mean": 1019202.0,
+              "std": 0.0
+            },
+            "mean_ms": {
+              "mean": 0.0051711484006605165,
+              "std": 7.458565179381257e-05
+            },
+            "std_ms": {
+              "mean": 0.002305187042815303,
+              "std": 0.0014877599467372946
+            },
+            "min_ms": {
+              "mean": 0.003801333333333333,
+              "std": 6.539159430737718e-05
+            },
+            "median_ms": {
+              "mean": 0.005882083333333334,
+              "std": 8.656522326424091e-05
+            },
+            "p95_ms": {
+              "mean": 0.006316083333333333,
+              "std": 8.675090602967626e-05
+            },
+            "p99_ms": {
+              "mean": 0.006697000000000001,
+              "std": 8.666025617317329e-05
+            },
+            "max_ms": {
+              "mean": 1.4575154166666666,
+              "std": 1.3368657039412244
+            }
+          },
+          "evaluation_ms_per_flow": {
+            "mean": 0.0052980416938635385,
+            "std": 7.463574072267744e-05
+          },
+          "evaluation_seconds": {
+            "mean": 5.399774690469106,
+            "std": 0.07606889621603427
+          },
+          "threshold_search_seconds": {
+            "mean": 144.86394039789835,
+            "std": 2.2451337244299254
+          },
+          "total_training_seconds": {
+            "mean": 145.05719272295633,
+            "std": 2.246356143228434
+          },
+          "training_seconds": {
+            "mean": 0.1932523250579834,
+            "std": 0.0032428459511153656
+          }
+        },
+        "runs": [
+          {
+            "seed": 0,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453542,
+              "tn": 474930,
+              "fp": 34672,
+              "fn": 56060,
+              "accuracy": 0.9109775864301946,
+              "precision": 0.9289819628277763,
+              "recall": 0.8899925824466937,
+              "false_positive": 0.06803740958630461,
+              "f1": 0.9090694075861682
+            },
+            "test": {
+              "tp": 454465,
+              "tn": 475204,
+              "fp": 34397,
+              "fn": 55136,
+              "accuracy": 0.9121538223041163,
+              "precision": 0.9296386301246569,
+              "recall": 0.8918055498321236,
+              "false_positive": 0.06749790522389085,
+              "f1": 0.9103291759434251
+            },
+            "timings": {
+              "threshold_search_seconds": 143.47199058532715,
+              "training_seconds": 0.19224929809570312,
+              "total_training_seconds": 143.66423988342285,
+              "evaluation_seconds": 5.3485331535339355,
+              "evaluation_ms_per_flow": 0.00524776555926493,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0051260503128918505,
+                "std_ms": 0.0034592348779805557,
+                "min_ms": 0.003737,
+                "median_ms": 0.005831,
+                "p95_ms": 0.006261,
+                "p99_ms": 0.006623,
+                "max_ms": 3.270029
+              }
+            },
+            "run_seconds": 197.11694359779358
+          },
+          {
+            "seed": 1,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 454365,
+              "tn": 474468,
+              "fp": 35134,
+              "fn": 55237,
+              "accuracy": 0.9113317844121491,
+              "precision": 0.9282245724710367,
+              "recall": 0.8916075682591512,
+              "false_positive": 0.06894399943485308,
+              "f1": 0.9095476833673474
+            },
+            "test": {
+              "tp": 454438,
+              "tn": 474965,
+              "fp": 34636,
+              "fn": 55163,
+              "accuracy": 0.9118928338052712,
+              "precision": 0.9291804512200608,
+              "recall": 0.8917525672045384,
+              "false_positive": 0.06796689959399609,
+              "f1": 0.9100818584624627
+            },
+            "timings": {
+              "threshold_search_seconds": 149.69582104682922,
+              "training_seconds": 0.1993858814239502,
+              "total_training_seconds": 149.89520692825317,
+              "evaluation_seconds": 5.50397801399231,
+              "evaluation_ms_per_flow": 0.005400281802814663,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005277350690049667,
+                "std_ms": 0.0013559679256459705,
+                "min_ms": 0.003837,
+                "median_ms": 0.006002,
+                "p95_ms": 0.006453,
+                "p99_ms": 0.006783,
+                "max_ms": 0.474698
+              }
+            },
+            "run_seconds": 203.2647304534912
+          },
+          {
+            "seed": 2,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453712,
+              "tn": 474959,
+              "fp": 34643,
+              "fn": 55890,
+              "accuracy": 0.9111728368412997,
+              "precision": 0.9290618504981007,
+              "recall": 0.8903261761139085,
+              "false_positive": 0.06798050243130914,
+              "f1": 0.9092816624363574
+            },
+            "test": {
+              "tp": 454269,
+              "tn": 474664,
+              "fp": 34937,
+              "fn": 55332,
+              "accuracy": 0.9114316887133267,
+              "precision": 0.9285842773800812,
+              "recall": 0.8914209352022464,
+              "false_positive": 0.06855755777559307,
+              "f1": 0.9096231804542819
+            },
+            "timings": {
+              "threshold_search_seconds": 142.80215859413147,
+              "training_seconds": 0.19209957122802734,
+              "total_training_seconds": 142.9942581653595,
+              "evaluation_seconds": 5.270771503448486,
+              "evaluation_ms_per_flow": 0.005171468956544911,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005052218263896657,
+                "std_ms": 0.0014164868134863876,
+                "min_ms": 0.003727,
+                "median_ms": 0.005751,
+                "p95_ms": 0.006192,
+                "p99_ms": 0.006532,
+                "max_ms": 0.848229
+              }
+            },
+            "run_seconds": 196.2357313632965
+          },
+          {
+            "seed": 3,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 454314,
+              "tn": 474574,
+              "fp": 35028,
+              "fn": 55288,
+              "accuracy": 0.9113857480936103,
+              "precision": 0.928418161531199,
+              "recall": 0.8915074901589868,
+              "false_positive": 0.0687359939717662,
+              "f1": 0.9095885254829099
+            },
+            "test": {
+              "tp": 454588,
+              "tn": 474704,
+              "fp": 34897,
+              "fn": 55013,
+              "accuracy": 0.9117839250707906,
+              "precision": 0.9287067019418368,
+              "recall": 0.8920469151355669,
+              "false_positive": 0.0684790649939855,
+              "f1": 0.9100077470808319
+            },
+            "timings": {
+              "threshold_search_seconds": 143.3746519088745,
+              "training_seconds": 0.19063711166381836,
+              "total_training_seconds": 143.56528902053833,
+              "evaluation_seconds": 5.359086036682129,
+              "evaluation_ms_per_flow": 0.005258119623668447,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005131741658670214,
+                "std_ms": 0.0014700230130937635,
+                "min_ms": 0.003797,
+                "median_ms": 0.005831,
+                "p95_ms": 0.006261,
+                "p99_ms": 0.006593,
+                "max_ms": 0.699443
+              }
+            },
+            "run_seconds": 197.4769537448883
+          },
+          {
+            "seed": 4,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453750,
+              "tn": 474612,
+              "fp": 34990,
+              "fn": 55852,
+              "accuracy": 0.9108696590672721,
+              "precision": 0.9284077423578999,
+              "recall": 0.8904007441101095,
+              "false_positive": 0.06866142597556525,
+              "f1": 0.9090071338278867
+            },
+            "test": {
+              "tp": 454188,
+              "tn": 474890,
+              "fp": 34711,
+              "fn": 55413,
+              "accuracy": 0.9115739568799904,
+              "precision": 0.9290016956467492,
+              "recall": 0.8912619873194911,
+              "false_positive": 0.06811407355951028,
+              "f1": 0.9097406109163747
+            },
+            "timings": {
+              "threshold_search_seconds": 144.08359050750732,
+              "training_seconds": 0.19237089157104492,
+              "total_training_seconds": 144.27596139907837,
+              "evaluation_seconds": 5.380930423736572,
+              "evaluation_ms_per_flow": 0.005279552457448643,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005157557563662552,
+                "std_ms": 0.0054884131774822036,
+                "min_ms": 0.003807,
+                "median_ms": 0.005842,
+                "p95_ms": 0.006282,
+                "p99_ms": 0.006793,
+                "max_ms": 4.023903
+              }
+            },
+            "run_seconds": 197.73574876785278
+          },
+          {
+            "seed": 5,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453796,
+              "tn": 474828,
+              "fp": 34774,
+              "fn": 55806,
+              "accuracy": 0.9111267224225964,
+              "precision": 0.9288249380846143,
+              "recall": 0.8904910106318265,
+              "false_positive": 0.0682375657866335,
+              "f1": 0.9092541165250078
+            },
+            "test": {
+              "tp": 454268,
+              "tn": 475087,
+              "fp": 34514,
+              "fn": 55333,
+              "accuracy": 0.9118457381363066,
+              "precision": 0.929387743411173,
+              "recall": 0.8914189728827063,
+              "false_positive": 0.06772749661009299,
+              "f1": 0.9100074820985533
+            },
+            "timings": {
+              "threshold_search_seconds": 146.83284449577332,
+              "training_seconds": 0.19405603408813477,
+              "total_training_seconds": 147.02690052986145,
+              "evaluation_seconds": 5.521868944168091,
+              "evaluation_ms_per_flow": 0.005417835663752711,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005290240130023292,
+                "std_ms": 0.0013319065408363565,
+                "min_ms": 0.003867,
+                "median_ms": 0.006021,
+                "p95_ms": 0.006452,
+                "p99_ms": 0.006802,
+                "max_ms": 0.563553
+              }
+            },
+            "run_seconds": 201.6672441959381
+          },
+          {
+            "seed": 6,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 454006,
+              "tn": 474647,
+              "fp": 34955,
+              "fn": 55596,
+              "accuracy": 0.9111551760000942,
+              "precision": 0.928511680890705,
+              "recall": 0.8909030969266212,
+              "false_positive": 0.06859274492643279,
+              "f1": 0.9093186909589079
+            },
+            "test": {
+              "tp": 454621,
+              "tn": 475087,
+              "fp": 34514,
+              "fn": 54980,
+              "accuracy": 0.91219208753515,
+              "precision": 0.9294387030165496,
+              "recall": 0.8921116716803931,
+              "false_positive": 0.06772749661009299,
+              "f1": 0.9103927364188334
+            },
+            "timings": {
+              "threshold_search_seconds": 143.40225100517273,
+              "training_seconds": 0.19475698471069336,
+              "total_training_seconds": 143.59700798988342,
+              "evaluation_seconds": 5.338207721710205,
+              "evaluation_ms_per_flow": 0.005237634660950631,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005111395081642304,
+                "std_ms": 0.0033940348034199592,
+                "min_ms": 0.003767,
+                "median_ms": 0.005811,
+                "p95_ms": 0.006242,
+                "p99_ms": 0.006703,
+                "max_ms": 2.552736
+              }
+            },
+            "run_seconds": 197.05319452285767
+          },
+          {
+            "seed": 7,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453627,
+              "tn": 474767,
+              "fp": 34835,
+              "fn": 55975,
+              "accuracy": 0.9109010561183041,
+              "precision": 0.928684319353399,
+              "recall": 0.8901593792803011,
+              "false_positive": 0.06835726704369292,
+              "f1": 0.9090138508151783
+            },
+            "test": {
+              "tp": 454305,
+              "tn": 475387,
+              "fp": 34214,
+              "fn": 55296,
+              "accuracy": 0.9121763889788286,
+              "precision": 0.929963829451874,
+              "recall": 0.8914915787056933,
+              "false_positive": 0.06713880074803621,
+              "f1": 0.9103214042399712
+            },
+            "timings": {
+              "threshold_search_seconds": 142.52728915214539,
+              "training_seconds": 0.19024276733398438,
+              "total_training_seconds": 142.71753191947937,
+              "evaluation_seconds": 5.362994432449341,
+              "evaluation_ms_per_flow": 0.005261954384360844,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0051238589445468125,
+                "std_ms": 0.0012142865102185395,
+                "min_ms": 0.003758,
+                "median_ms": 0.005831,
+                "p95_ms": 0.006272,
+                "p99_ms": 0.006673,
+                "max_ms": 0.386185
+              }
+            },
+            "run_seconds": 196.31061840057373
+          },
+          {
+            "seed": 8,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453954,
+              "tn": 474885,
+              "fp": 34717,
+              "fn": 55648,
+              "accuracy": 0.9113376713592176,
+              "precision": 0.9289562916563495,
+              "recall": 0.8908010565107672,
+              "false_positive": 0.06812571379233205,
+              "f1": 0.9094786696625071
+            },
+            "test": {
+              "tp": 454324,
+              "tn": 475141,
+              "fp": 34460,
+              "fn": 55277,
+              "accuracy": 0.9119536657110171,
+              "precision": 0.9294985105895447,
+              "recall": 0.8915288627769569,
+              "false_positive": 0.06762153135492277,
+              "f1": 0.9101178403121041
+            },
+            "timings": {
+              "threshold_search_seconds": 143.78660130500793,
+              "training_seconds": 0.19978904724121094,
+              "total_training_seconds": 143.98639035224915,
+              "evaluation_seconds": 5.456057071685791,
+              "evaluation_ms_per_flow": 0.00535326370207848,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005222074161942382,
+                "std_ms": 0.0013747767556330562,
+                "min_ms": 0.003818,
+                "median_ms": 0.005971,
+                "p95_ms": 0.006412,
+                "p99_ms": 0.006773,
+                "max_ms": 0.523575
+              }
+            },
+            "run_seconds": 198.1583194732666
+          },
+          {
+            "seed": 9,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453625,
+              "tn": 474917,
+              "fp": 34685,
+              "fn": 55977,
+              "accuracy": 0.911046267479327,
+              "precision": 0.9289693022874813,
+              "recall": 0.8901554546489221,
+              "false_positive": 0.06806291969026809,
+              "f1": 0.9091483016538533
+            },
+            "test": {
+              "tp": 454770,
+              "tn": 474877,
+              "fp": 34724,
+              "fn": 54831,
+              "accuracy": 0.9121322367891743,
+              "precision": 0.9290614389553293,
+              "recall": 0.8924040572918813,
+              "false_positive": 0.06813958371353275,
+              "f1": 0.9103638793107762
+            },
+            "timings": {
+              "threshold_search_seconds": 144.32556986808777,
+              "training_seconds": 0.1909162998199463,
+              "total_training_seconds": 144.51648616790771,
+              "evaluation_seconds": 5.380249500274658,
+              "evaluation_ms_per_flow": 0.0052788843627413,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0051519272322856505,
+                "std_ms": 0.0014245877573786806,
+                "min_ms": 0.003737,
+                "median_ms": 0.005851,
+                "p95_ms": 0.006312,
+                "p99_ms": 0.006703,
+                "max_ms": 0.67855
+              }
+            },
+            "run_seconds": 197.9242377281189
+          },
+          {
+            "seed": 10,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 454211,
+              "tn": 474565,
+              "fp": 35037,
+              "fn": 55391,
+              "accuracy": 0.9112758584149984,
+              "precision": 0.9283860128196743,
+              "recall": 0.8913053716429684,
+              "false_positive": 0.06875365481297169,
+              "f1": 0.9094678880712819
+            },
+            "test": {
+              "tp": 454811,
+              "tn": 474911,
+              "fp": 34690,
+              "fn": 54790,
+              "accuracy": 0.9122058237719314,
+              "precision": 0.9291319118857776,
+              "recall": 0.8924845123930291,
+              "false_positive": 0.0680728648491663,
+              "f1": 0.9104395747381149
+            },
+            "timings": {
+              "threshold_search_seconds": 146.41677045822144,
+              "training_seconds": 0.19114160537719727,
+              "total_training_seconds": 146.60791206359863,
+              "evaluation_seconds": 5.386823415756226,
+              "evaluation_ms_per_flow": 0.0052853344241438165,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005146387577732383,
+                "std_ms": 0.0044316716841468085,
+                "min_ms": 0.003807,
+                "median_ms": 0.005871,
+                "p95_ms": 0.006272,
+                "p99_ms": 0.006643,
+                "max_ms": 2.979003
+              }
+            },
+            "run_seconds": 201.15479612350464
+          },
+          {
+            "seed": 11,
+            "selected_parameter": 3.0,
+            "validation": {
+              "tp": 453830,
+              "tn": 474602,
+              "fp": 35000,
+              "fn": 55772,
+              "accuracy": 0.9109383401164046,
+              "precision": 0.9284004664198188,
+              "recall": 0.8905577293652693,
+              "false_positive": 0.06868104913246023,
+              "f1": 0.9090854459792955
+            },
+            "test": {
+              "tp": 454902,
+              "tn": 474740,
+              "fp": 34861,
+              "fn": 54699,
+              "accuracy": 0.9121273309903238,
+              "precision": 0.928820674489498,
+              "recall": 0.8926630834711863,
+              "false_positive": 0.06840842149053868,
+              "f1": 0.9103830035902836
+            },
+            "timings": {
+              "threshold_search_seconds": 147.64774584770203,
+              "training_seconds": 0.19138240814208984,
+              "total_training_seconds": 147.83912825584412,
+              "evaluation_seconds": 5.487796068191528,
+              "evaluation_ms_per_flow": 0.005384404728593084,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.005262979190582436,
+                "std_ms": 0.0013008546544613555,
+                "min_ms": 0.003957,
+                "median_ms": 0.005972,
+                "p95_ms": 0.006382,
+                "p99_ms": 0.006743,
+                "max_ms": 0.490281
+              }
+            },
+            "run_seconds": 201.893559217453
+          }
+        ]
+      }
+    },
+    "LODA": {
+      "NF-CSE-CIC-IDS2018": {
+        "script": "loda_detector.py",
+        "configuration": "Normalizer, n_bins=5, n_random_cuts=100",
+        "selected_key": "selected_q",
+        "selected_label": "cuantil q",
+        "selected_parameter": {
+          "mean": 0.9166666666666666,
+          "std": 0.07177405625652733
+        },
+        "validation": {
+          "accuracy": {
+            "mean": 0.9040251019423001,
+            "std": 0.04202822531943714
+          },
+          "recall": {
+            "mean": 0.9192283062729999,
+            "std": 0.020001550679353837
+          },
+          "false_positive": {
+            "mean": 0.11117810238839983,
+            "std": 0.0955566037283568
+          },
+          "precision": {
+            "mean": 0.8984502352665734,
+            "std": 0.06584673520737673
+          },
+          "f1": {
+            "mean": 0.9069508456510906,
+            "std": 0.03247217377844601
+          }
+        },
+        "test": {
+          "accuracy": {
+            "mean": 0.9034421047054461,
+            "std": 0.04190020380407474
+          },
+          "recall": {
+            "mean": 0.9187970915807989,
+            "std": 0.01998480200055879
+          },
+          "false_positive": {
+            "mean": 0.11191288216990679,
+            "std": 0.09536305105576817
+          },
+          "precision": {
+            "mean": 0.8977591223603737,
+            "std": 0.06583914385261486
+          },
+          "f1": {
+            "mean": 0.9063848514850888,
+            "std": 0.032366409020090255
+          }
+        },
+        "timings": {
+          "evaluation_latency_ms": {
+            "count": {
+              "mean": 1019202.0,
+              "std": 0.0
+            },
+            "mean_ms": {
+              "mean": 0.0950696256730756,
+              "std": 0.003687942290372819
+            },
+            "std_ms": {
+              "mean": 0.028936046491859217,
+              "std": 0.0008309089621938752
+            },
+            "min_ms": {
+              "mean": 0.063357,
+              "std": 0.0011287390390084934
+            },
+            "median_ms": {
+              "mean": 0.09212741666666667,
+              "std": 0.02723135788173872
+            },
+            "p95_ms": {
+              "mean": 0.12765675,
+              "std": 0.0019871846290669625
+            },
+            "p99_ms": {
+              "mean": 0.12931391583333332,
+              "std": 0.0019492857016934434
+            },
+            "max_ms": {
+              "mean": 1.5224579166666665,
+              "std": 0.9537284155338084
+            }
+          },
+          "evaluation_ms_per_flow": {
+            "mean": 0.0951991676258472,
+            "std": 0.0036881564033954518
+          },
+          "evaluation_seconds": {
+            "mean": 97.02718204259872,
+            "std": 3.7589763826534526
+          },
+          "threshold_search_seconds": {
+            "mean": 812.1153379281362,
+            "std": 29.868420022319395
+          },
+          "total_training_seconds": {
+            "mean": 830.1116663217545,
+            "std": 29.96493258759917
+          },
+          "train_score_seconds": {
+            "mean": 6.542420883973439,
+            "std": 0.08271391724668993
+          },
+          "training_seconds": {
+            "mean": 5.707703133424123,
+            "std": 0.17300755942854487
+          },
+          "warmup_training_seconds": {
+            "mean": 5.746204376220703,
+            "std": 0.17961938152787507
+          }
+        },
+        "runs": [
+          {
+            "seed": 0,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 472213,
+              "tn": 456940,
+              "fp": 52662,
+              "fn": 37389,
+              "accuracy": 0.9116457549224689,
+              "precision": 0.8996675398904501,
+              "recall": 0.926630978685327,
+              "false_positive": 0.10333946884038916,
+              "f1": 0.9129502154228659
+            },
+            "test": {
+              "tp": 471966,
+              "tn": 456936,
+              "fp": 52665,
+              "fn": 37635,
+              "accuracy": 0.9114012727604538,
+              "precision": 0.899615158082538,
+              "recall": 0.9261481041049763,
+              "false_positive": 0.10334555858406871,
+              "f1": 0.9126888357737917
+            },
+            "timings": {
+              "warmup_training_seconds": 5.688341856002808,
+              "train_score_seconds": 6.642662286758423,
+              "threshold_search_seconds": 801.5411241054535,
+              "training_seconds": 5.666516542434692,
+              "total_training_seconds": 819.5386447906494,
+              "evaluation_seconds": 96.20513105392456,
+              "evaluation_ms_per_flow": 0.09439260426679359,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09426479432045856,
+                "std_ms": 0.02873057014902238,
+                "min_ms": 0.06362,
+                "median_ms": 0.070143,
+                "p95_ms": 0.12658,
+                "p99_ms": 0.128163,
+                "max_ms": 0.798277
+              }
+            },
+            "run_seconds": 968.3104403018951
+          },
+          {
+            "seed": 1,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 472600,
+              "tn": 443027,
+              "fp": 66575,
+              "fn": 37002,
+              "accuracy": 0.8983746139143881,
+              "precision": 0.8765243195622943,
+              "recall": 0.927390394857163,
+              "false_positive": 0.13064116702838685,
+              "f1": 0.9012402064499889
+            },
+            "test": {
+              "tp": 472340,
+              "tn": 442841,
+              "fp": 66760,
+              "fn": 37261,
+              "accuracy": 0.8979387795549851,
+              "precision": 0.8761639769987015,
+              "recall": 0.926882011613007,
+              "false_positive": 0.1310044525030367,
+              "f1": 0.9008096683420728
+            },
+            "timings": {
+              "warmup_training_seconds": 6.259227514266968,
+              "train_score_seconds": 6.442637920379639,
+              "threshold_search_seconds": 834.0091354846954,
+              "training_seconds": 6.210171937942505,
+              "total_training_seconds": 852.9211728572845,
+              "evaluation_seconds": 96.37925434112549,
+              "evaluation_ms_per_flow": 0.09456344703123178,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09443352152468304,
+                "std_ms": 0.030276900098439922,
+                "min_ms": 0.062509,
+                "median_ms": 0.069121,
+                "p95_ms": 0.129289,
+                "p99_ms": 0.13069799999999998,
+                "max_ms": 0.46831
+              }
+            },
+            "run_seconds": 1001.9536533355713
+          },
+          {
+            "seed": 2,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 472421,
+              "tn": 449394,
+              "fp": 60208,
+              "fn": 37181,
+              "accuracy": 0.9044460186576976,
+              "precision": 0.8869607174975452,
+              "recall": 0.9270391403487428,
+              "false_positive": 0.11814710303334759,
+              "f1": 0.9065571835802236
+            },
+            "test": {
+              "tp": 472141,
+              "tn": 449454,
+              "fp": 60147,
+              "fn": 37460,
+              "accuracy": 0.9042319383203722,
+              "precision": 0.8870029006853433,
+              "recall": 0.9264915100245094,
+              "false_positive": 0.11802763338376494,
+              "f1": 0.9063172756406872
+            },
+            "timings": {
+              "warmup_training_seconds": 5.696715354919434,
+              "train_score_seconds": 6.484485387802124,
+              "threshold_search_seconds": 821.2715034484863,
+              "training_seconds": 5.656413555145264,
+              "total_training_seconds": 839.1091177463531,
+              "evaluation_seconds": 95.83300495147705,
+              "evaluation_ms_per_flow": 0.09402748910566998,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09390313935412214,
+                "std_ms": 0.02910024318580521,
+                "min_ms": 0.062489,
+                "median_ms": 0.069673,
+                "p95_ms": 0.126882,
+                "p99_ms": 0.128555,
+                "max_ms": 2.607479
+              }
+            },
+            "run_seconds": 986.859956741333
+          },
+          {
+            "seed": 3,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 470991,
+              "tn": 481709,
+              "fp": 27893,
+              "fn": 38611,
+              "accuracy": 0.9347490786927838,
+              "precision": 0.9440892071102701,
+              "recall": 0.9242330289127594,
+              "false_positive": 0.05473487152719181,
+              "f1": 0.9340556041432404
+            },
+            "test": {
+              "tp": 470819,
+              "tn": 481833,
+              "fp": 27768,
+              "fn": 38782,
+              "accuracy": 0.9347038173002016,
+              "precision": 0.9443066104812199,
+              "recall": 0.9238973235923791,
+              "false_positive": 0.05448968899197607,
+              "f1": 0.933990485901439
+            },
+            "timings": {
+              "warmup_training_seconds": 5.766447305679321,
+              "train_score_seconds": 6.634067058563232,
+              "threshold_search_seconds": 818.8722689151764,
+              "training_seconds": 5.792889356613159,
+              "total_training_seconds": 837.0656726360321,
+              "evaluation_seconds": 100.67722082138062,
+              "evaluation_ms_per_flow": 0.09878043883487338,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09865483269165484,
+                "std_ms": 0.029129530061670805,
+                "min_ms": 0.064984,
+                "median_ms": 0.124306,
+                "p95_ms": 0.129828,
+                "p99_ms": 0.131681,
+                "max_ms": 0.851351
+              }
+            },
+            "run_seconds": 990.9309513568878
+          },
+          {
+            "seed": 4,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 451365,
+              "tn": 478104,
+              "fp": 31498,
+              "fn": 58237,
+              "accuracy": 0.9119558008014097,
+              "precision": 0.9347682468940466,
+              "recall": 0.8857206211906546,
+              "false_positive": 0.06180901958783521,
+              "f1": 0.9095837132795616
+            },
+            "test": {
+              "tp": 451452,
+              "tn": 478284,
+              "fp": 31317,
+              "fn": 58149,
+              "accuracy": 0.9122195600087127,
+              "precision": 0.9351304661235498,
+              "recall": 0.8858930810575333,
+              "false_positive": 0.06145396104010785,
+              "f1": 0.9098461259409293
+            },
+            "timings": {
+              "warmup_training_seconds": 5.581556797027588,
+              "train_score_seconds": 6.466247797012329,
+              "threshold_search_seconds": 785.7858264446259,
+              "training_seconds": 5.612475156784058,
+              "total_training_seconds": 803.4461061954498,
+              "evaluation_seconds": 97.29772686958313,
+              "evaluation_ms_per_flow": 0.09546461532609152,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09533384084705485,
+                "std_ms": 0.02834620201223183,
+                "min_ms": 0.062429,
+                "median_ms": 0.120138,
+                "p95_ms": 0.124868,
+                "p99_ms": 0.12645,
+                "max_ms": 2.637029
+              }
+            },
+            "run_seconds": 952.7163503170013
+          },
+          {
+            "seed": 5,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 471595,
+              "tn": 474322,
+              "fp": 35280,
+              "fn": 38007,
+              "accuracy": 0.9280938850318484,
+              "precision": 0.9303970406905056,
+              "recall": 0.9254182675892166,
+              "false_positive": 0.06923049752551992,
+              "f1": 0.9279009756246329
+            },
+            "test": {
+              "tp": 471379,
+              "tn": 474384,
+              "fp": 35217,
+              "fn": 38222,
+              "accuracy": 0.9279446076440195,
+              "precision": 0.9304830673751865,
+              "recall": 0.9249962225348851,
+              "false_positive": 0.06910700724684606,
+              "f1": 0.9277315323701999
+            },
+            "timings": {
+              "warmup_training_seconds": 5.666021108627319,
+              "train_score_seconds": 6.474979877471924,
+              "threshold_search_seconds": 792.4982783794403,
+              "training_seconds": 5.575263977050781,
+              "total_training_seconds": 810.2145433425903,
+              "evaluation_seconds": 97.16150522232056,
+              "evaluation_ms_per_flow": 0.09533096012598145,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09519420218465036,
+                "std_ms": 0.028734890507300413,
+                "min_ms": 0.06269,
+                "median_ms": 0.12089,
+                "p95_ms": 0.12642,
+                "p99_ms": 0.127924,
+                "max_ms": 2.561304
+              }
+            },
+            "run_seconds": 959.8884816169739
+          },
+          {
+            "seed": 6,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 457654,
+              "tn": 458970,
+              "fp": 50632,
+              "fn": 51948,
+              "accuracy": 0.8993528282856033,
+              "precision": 0.9003867901142271,
+              "recall": 0.8980616245619131,
+              "false_positive": 0.09935596799070648,
+              "f1": 0.8992227042660882
+            },
+            "test": {
+              "tp": 456458,
+              "tn": 460675,
+              "fp": 48926,
+              "fn": 53143,
+              "accuracy": 0.8998540034262099,
+              "precision": 0.9031904452851693,
+              "recall": 0.8957164526757209,
+              "false_positive": 0.09600844582330098,
+              "f1": 0.8994379227279221
+            },
+            "timings": {
+              "warmup_training_seconds": 5.7463109493255615,
+              "train_score_seconds": 6.624127149581909,
+              "threshold_search_seconds": 805.2847435474396,
+              "training_seconds": 5.577625274658203,
+              "total_training_seconds": 823.2328069210052,
+              "evaluation_seconds": 101.10195779800415,
+              "evaluation_ms_per_flow": 0.09919717366920802,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09906235193121678,
+                "std_ms": 0.030064225127776192,
+                "min_ms": 0.064582,
+                "median_ms": 0.126038,
+                "p95_ms": 0.131609,
+                "p99_ms": 0.133112,
+                "max_ms": 2.538026
+              }
+            },
+            "run_seconds": 976.2092492580414
+          },
+          {
+            "seed": 7,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 471935,
+              "tn": 466015,
+              "fp": 43587,
+              "fn": 37667,
+              "accuracy": 0.9202770004827296,
+              "precision": 0.915450747009827,
+              "recall": 0.9260854549236462,
+              "false_positive": 0.08553145395818698,
+              "f1": 0.9207373937201744
+            },
+            "test": {
+              "tp": 471760,
+              "tn": 465966,
+              "fp": 43635,
+              "fn": 37841,
+              "accuracy": 0.9200590265717689,
+              "precision": 0.9153367805275565,
+              "recall": 0.9257438662796973,
+              "false_positive": 0.08562581313615947,
+              "f1": 0.9205109093108657
+            },
+            "timings": {
+              "warmup_training_seconds": 5.608319520950317,
+              "train_score_seconds": 6.4859535694122314,
+              "threshold_search_seconds": 771.1145467758179,
+              "training_seconds": 5.595349311828613,
+              "total_training_seconds": 788.804169178009,
+              "evaluation_seconds": 96.63565135002136,
+              "evaluation_ms_per_flow": 0.09481501346153301,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09468099322018599,
+                "std_ms": 0.02876561293100863,
+                "min_ms": 0.062538,
+                "median_ms": 0.070584,
+                "p95_ms": 0.126379,
+                "p99_ms": 0.127983,
+                "max_ms": 0.897784
+              }
+            },
+            "run_seconds": 938.2262172698975
+          },
+          {
+            "seed": 8,
+            "selected_parameter": 0.7,
+            "validation": {
+              "tp": 486046,
+              "tn": 304261,
+              "fp": 205341,
+              "fn": 23556,
+              "accuracy": 0.7754159128103892,
+              "precision": 0.7030013581395079,
+              "recall": 0.9537756916181648,
+              "false_positive": 0.4029438659973862,
+              "f1": 0.8094095782725736
+            },
+            "test": {
+              "tp": 485656,
+              "tn": 304556,
+              "fp": 205045,
+              "fn": 23945,
+              "accuracy": 0.7753242242460278,
+              "precision": 0.7031349310338337,
+              "recall": 0.9530122586101676,
+              "false_positive": 0.402363810118112,
+              "f1": 0.8092230122085942
+            },
+            "timings": {
+              "warmup_training_seconds": 5.63189959526062,
+              "train_score_seconds": 6.525803089141846,
+              "threshold_search_seconds": 887.8583507537842,
+              "training_seconds": 5.639212369918823,
+              "total_training_seconds": 905.6552658081055,
+              "evaluation_seconds": 86.65355825424194,
+              "evaluation_ms_per_flow": 0.08502098529461476,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.08489349380790069,
+                "std_ms": 0.026968322879877615,
+                "min_ms": 0.062839,
+                "median_ms": 0.066496,
+                "p95_ms": 0.125517,
+                "p99_ms": 0.127752,
+                "max_ms": 2.549616
+              }
+            },
+            "run_seconds": 1044.7492558956146
+          },
+          {
+            "seed": 9,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 450455,
+              "tn": 489254,
+              "fp": 20348,
+              "fn": 59147,
+              "accuracy": 0.9220028571316439,
+              "precision": 0.956780224425078,
+              "recall": 0.8839349139132107,
+              "false_positive": 0.03992919964992288,
+              "f1": 0.9189161621982752
+            },
+            "test": {
+              "tp": 450554,
+              "tn": 489635,
+              "fp": 19966,
+              "fn": 59047,
+              "accuracy": 0.922475623085512,
+              "precision": 0.9575660970840771,
+              "recall": 0.8841309181104433,
+              "false_positive": 0.03917967193941927,
+              "f1": 0.9193844433493416
+            },
+            "timings": {
+              "warmup_training_seconds": 5.6654417514801025,
+              "train_score_seconds": 6.671850204467773,
+              "threshold_search_seconds": 796.1699573993683,
+              "training_seconds": 5.75485634803772,
+              "total_training_seconds": 814.2621057033539,
+              "evaluation_seconds": 99.93913149833679,
+              "evaluation_ms_per_flow": 0.09805625528436639,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0979299396792785,
+                "std_ms": 0.029223696829176936,
+                "min_ms": 0.062518,
+                "median_ms": 0.122963,
+                "p95_ms": 0.127842,
+                "p99_ms": 0.129455,
+                "max_ms": 1.171559
+              }
+            },
+            "run_seconds": 966.384302854538
+          },
+          {
+            "seed": 10,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 472069,
+              "tn": 462771,
+              "fp": 46831,
+              "fn": 37533,
+              "accuracy": 0.9172255995855589,
+              "precision": 0.9097494700327616,
+              "recall": 0.9263484052260391,
+              "false_positive": 0.09189720605492128,
+              "f1": 0.9179739076832132
+            },
+            "test": {
+              "tp": 472381,
+              "tn": 455683,
+              "fp": 53918,
+              "fn": 37220,
+              "accuracy": 0.9105790608731145,
+              "precision": 0.8975525319257684,
+              "recall": 0.9269624667141548,
+              "false_positive": 0.10580434496792589,
+              "f1": 0.912020465295878
+            },
+            "timings": {
+              "warmup_training_seconds": 5.852417945861816,
+              "train_score_seconds": 6.474059581756592,
+              "threshold_search_seconds": 827.1700248718262,
+              "training_seconds": 5.738356351852417,
+              "total_training_seconds": 845.234858751297,
+              "evaluation_seconds": 96.84367537498474,
+              "evaluation_ms_per_flow": 0.09501911826604023,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.09488570021251921,
+                "std_ms": 0.028796345303006614,
+                "min_ms": 0.063411,
+                "median_ms": 0.070655,
+                "p95_ms": 0.127282,
+                "p99_ms": 0.128845,
+                "max_ms": 0.816133
+              }
+            },
+            "run_seconds": 994.9219124317169
+          },
+          {
+            "seed": 11,
+            "selected_parameter": 0.95,
+            "validation": {
+              "tp": 471943,
+              "tn": 470578,
+              "fp": 39024,
+              "fn": 37659,
+              "accuracy": 0.9247618729910793,
+              "precision": 0.9236271618323688,
+              "recall": 0.9261011534491623,
+              "false_positive": 0.07657740746700366,
+              "f1": 0.9248625031722499
+            },
+            "test": {
+              "tp": 471733,
+              "tn": 470594,
+              "fp": 39007,
+              "fn": 37868,
+              "accuracy": 0.9245733426739744,
+              "precision": 0.9236265027215413,
+              "recall": 0.9256908836521122,
+              "false_positive": 0.07654419830416345,
+              "f1": 0.9246575409593459
+            },
+            "timings": {
+              "warmup_training_seconds": 5.791752815246582,
+              "train_score_seconds": 6.582176685333252,
+              "threshold_search_seconds": 803.8082950115204,
+              "training_seconds": 5.673307418823242,
+              "total_training_seconds": 821.8555319309235,
+              "evaluation_seconds": 99.5983669757843,
+              "evaluation_ms_per_flow": 0.09772191084376237,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0975986983031823,
+                "std_ms": 0.02909601881699405,
+                "min_ms": 0.065675,
+                "median_ms": 0.074522,
+                "p95_ms": 0.129385,
+                "p99_ms": 0.13114899,
+                "max_ms": 0.372627
+              }
+            },
+            "run_seconds": 973.804651260376
+          }
+        ]
+      }
+    },
+    "OCSVM": {
+      "NF-CSE-CIC-IDS2018": {
+        "script": "ocsvm_cic.py",
+        "configuration": "StandardScaler, nu=0.5, q=0.9, learning_rate=0.3",
+        "selected_key": "selected_q",
+        "selected_label": "q (fijo)",
+        "selected_parameter": {
+          "mean": 0.9,
+          "std": 0.0
+        },
+        "validation": {
+          "accuracy": {
+            "mean": 0.7809742537640485,
+            "std": 0.0005905955982024049
+          },
+          "recall": {
+            "mean": 0.6957156434498556,
+            "std": 0.002390184645408935
+          },
+          "false_positive": {
+            "mean": 0.13376713592175857,
+            "std": 0.0019841570882885924
+          },
+          "precision": {
+            "mean": 0.8387411896880024,
+            "std": 0.0016207539545026277
+          },
+          "f1": {
+            "mean": 0.7605582644694272,
+            "std": 0.0009891251631266682
+          }
+        },
+        "test": {
+          "accuracy": {
+            "mean": 0.7800015763966973,
+            "std": 0.0005241219931243011
+          },
+          "recall": {
+            "mean": 0.6978724531545267,
+            "std": 0.0017313754376922657
+          },
+          "false_positive": {
+            "mean": 0.1378693003611322,
+            "std": 0.0017353373963525675
+          },
+          "precision": {
+            "mean": 0.835038420836309,
+            "std": 0.0014683485898116216
+          },
+          "f1": {
+            "mean": 0.7603158799659955,
+            "std": 0.0007141021824592387
+          }
+        },
+        "timings": {
+          "evaluation_latency_ms": {
+            "count": {
+              "mean": 1019202.0,
+              "std": 0.0
+            },
+            "mean_ms": {
+              "mean": 0.0023673413489180752,
+              "std": 2.7502459716904188e-05
+            },
+            "std_ms": {
+              "mean": 0.0016281246426155431,
+              "std": 1.6164793905497884e-05
+            },
+            "min_ms": {
+              "mean": 0.00040941666666666665,
+              "std": 6.598323937779867e-06
+            },
+            "median_ms": {
+              "mean": 0.003631916666666667,
+              "std": 4.030668415881902e-05
+            },
+            "p95_ms": {
+              "mean": 0.0038349166666666666,
+              "std": 3.7432262053264224e-05
+            },
+            "p99_ms": {
+              "mean": 0.0040778333333333335,
+              "std": 3.3113670160753124e-05
+            },
+            "max_ms": {
+              "mean": 0.061864166666666665,
+              "std": 0.04771244834676192
+            }
+          },
+          "evaluation_ms_per_flow": {
+            "mean": 0.004665388209920649,
+            "std": 5.216296541040733e-05
+          },
+          "evaluation_seconds": {
+            "mean": 4.754972994327545,
+            "std": 0.05316459867221807
+          },
+          "total_training_seconds": {
+            "mean": 0.5109076301256815,
+            "std": 0.005447087038404216
+          },
+          "training_seconds": {
+            "mean": 0.5109076301256815,
+            "std": 0.005447087038404216
+          },
+          "validation_seconds": {
+            "mean": 4.5886744658152265,
+            "std": 0.07387524974276188
+          }
+        },
+        "runs": [
+          {
+            "seed": 0,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 356196,
+              "tn": 440077,
+              "fp": 69525,
+              "fn": 153406,
+              "accuracy": 0.7812695005121644,
+              "precision": 0.8366888173240221,
+              "recall": 0.6989689993367373,
+              "false_positive": 0.1364299983124085,
+              "f1": 0.7616534608899813
+            },
+            "test": {
+              "tp": 356792,
+              "tn": 438848,
+              "fp": 70753,
+              "fn": 152809,
+              "accuracy": 0.7806499594781015,
+              "precision": 0.8345133260826346,
+              "recall": 0.7001399133832155,
+              "false_positive": 0.1388399944270125,
+              "f1": 0.7614437878409555
+            },
+            "timings": {
+              "training_seconds": 0.5105152130126953,
+              "validation_seconds": 4.58166241645813,
+              "total_training_seconds": 0.5105152130126953,
+              "evaluation_seconds": 4.708564043045044,
+              "evaluation_ms_per_flow": 0.004619853613949976,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002342209003710746,
+                "std_ms": 0.001632018155547208,
+                "min_ms": 0.00041,
+                "median_ms": 0.003597,
+                "p95_ms": 0.003807,
+                "p99_ms": 0.004078,
+                "max_ms": 0.208396
+              }
+            },
+            "run_seconds": 58.68354558944702
+          },
+          {
+            "seed": 1,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 354696,
+              "tn": 440951,
+              "fp": 68651,
+              "fn": 154906,
+              "accuracy": 0.7806552957013513,
+              "precision": 0.8378375186312883,
+              "recall": 0.696025525802489,
+              "false_positive": 0.1347149343997865,
+              "f1": 0.7603759691044205
+            },
+            "test": {
+              "tp": 355112,
+              "tn": 439694,
+              "fp": 69907,
+              "fn": 154489,
+              "accuracy": 0.7798316722298425,
+              "precision": 0.8355202943868392,
+              "recall": 0.6968432165556975,
+              "false_positive": 0.13717987209601237,
+              "f1": 0.7599067000492178
+            },
+            "timings": {
+              "training_seconds": 0.5083043575286865,
+              "validation_seconds": 4.599683523178101,
+              "total_training_seconds": 0.5083043575286865,
+              "evaluation_seconds": 4.710102558135986,
+              "evaluation_ms_per_flow": 0.004621363143062893,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002346495066728676,
+                "std_ms": 0.0016128615129168244,
+                "min_ms": 0.0004,
+                "median_ms": 0.003597,
+                "p95_ms": 0.003798,
+                "p99_ms": 0.004047,
+                "max_ms": 0.078088
+              }
+            },
+            "run_seconds": 59.91918706893921
+          },
+          {
+            "seed": 2,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 355058,
+              "tn": 440949,
+              "fp": 68653,
+              "fn": 154544,
+              "accuracy": 0.781008512525461,
+              "precision": 0.837972108347435,
+              "recall": 0.6967358840820876,
+              "false_positive": 0.1347188590311655,
+              "f1": 0.7608551472014212
+            },
+            "test": {
+              "tp": 356680,
+              "tn": 438544,
+              "fp": 71057,
+              "fn": 152921,
+              "accuracy": 0.7802417970137421,
+              "precision": 0.833876891641359,
+              "recall": 0.6999201335947143,
+              "false_positive": 0.13943653956723004,
+              "f1": 0.76104884257333
+            },
+            "timings": {
+              "training_seconds": 0.5029201507568359,
+              "validation_seconds": 4.52668571472168,
+              "total_training_seconds": 0.5029201507568359,
+              "evaluation_seconds": 4.80962061882019,
+              "evaluation_ms_per_flow": 0.004719006260604071,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002384062060317778,
+                "std_ms": 0.0016424368166828801,
+                "min_ms": 0.00042,
+                "median_ms": 0.003677,
+                "p95_ms": 0.003867,
+                "p99_ms": 0.004098,
+                "max_ms": 0.040427
+              }
+            },
+            "run_seconds": 59.42516088485718
+          },
+          {
+            "seed": 3,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 354078,
+              "tn": 442068,
+              "fp": 67534,
+              "fn": 155524,
+              "accuracy": 0.7811448934658812,
+              "precision": 0.8398195497281861,
+              "recall": 0.6948128147063787,
+              "false_positive": 0.13252302777461628,
+              "f1": 0.7604653710103155
+            },
+            "test": {
+              "tp": 354937,
+              "tn": 440130,
+              "fp": 69471,
+              "fn": 154664,
+              "accuracy": 0.7800877549298373,
+              "precision": 0.8363108141222597,
+              "recall": 0.6964998106361644,
+              "false_positive": 0.13632430077648985,
+              "f1": 0.760029078948918
+            },
+            "timings": {
+              "training_seconds": 0.5021798610687256,
+              "validation_seconds": 4.5462729930877686,
+              "total_training_seconds": 0.5021798610687256,
+              "evaluation_seconds": 4.791255950927734,
+              "evaluation_ms_per_flow": 0.0047009875872768446,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002400781076763978,
+                "std_ms": 0.001655060796816487,
+                "min_ms": 0.000401,
+                "median_ms": 0.003687,
+                "p95_ms": 0.003878,
+                "p99_ms": 0.004108,
+                "max_ms": 0.050736
+              }
+            },
+            "run_seconds": 59.088075160980225
+          },
+          {
+            "seed": 4,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 355389,
+              "tn": 441491,
+              "fp": 68111,
+              "fn": 154213,
+              "accuracy": 0.7818650633239272,
+              "precision": 0.8391711924439197,
+              "recall": 0.6973854105753117,
+              "false_positive": 0.13365528392745712,
+              "f1": 0.76173665901477
+            },
+            "test": {
+              "tp": 355508,
+              "tn": 439128,
+              "fp": 70473,
+              "fn": 154093,
+              "accuracy": 0.7796648750689265,
+              "precision": 0.8345630438916289,
+              "recall": 0.6976202950936125,
+              "false_positive": 0.13829054495575951,
+              "f1": 0.7599718677785592
+            },
+            "timings": {
+              "training_seconds": 0.5075974464416504,
+              "validation_seconds": 4.507343053817749,
+              "total_training_seconds": 0.5075974464416504,
+              "evaluation_seconds": 4.777313947677612,
+              "evaluation_ms_per_flow": 0.004687308254573296,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002381791046328402,
+                "std_ms": 0.001633311705688301,
+                "min_ms": 0.00041,
+                "median_ms": 0.003657,
+                "p95_ms": 0.003848,
+                "p99_ms": 0.004078,
+                "max_ms": 0.050145
+              }
+            },
+            "run_seconds": 58.85735607147217
+          },
+          {
+            "seed": 5,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 352844,
+              "tn": 442180,
+              "fp": 67422,
+              "fn": 156758,
+              "accuracy": 0.7800440343640723,
+              "precision": 0.8395730323176274,
+              "recall": 0.6923913171455371,
+              "false_positive": 0.13230324841739238,
+              "f1": 0.7589120176197052
+            },
+            "test": {
+              "tp": 354366,
+              "tn": 440194,
+              "fp": 69407,
+              "fn": 155235,
+              "accuracy": 0.7795903069263993,
+              "precision": 0.8362165593371923,
+              "recall": 0.6953793261787163,
+              "false_positive": 0.13619871232591774,
+              "f1": 0.7593226295139998
+            },
+            "timings": {
+              "training_seconds": 0.5202653408050537,
+              "validation_seconds": 4.775524139404297,
+              "total_training_seconds": 0.5202653408050537,
+              "evaluation_seconds": 4.8048601150512695,
+              "evaluation_ms_per_flow": 0.004714335445820622,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0023910339765816782,
+                "std_ms": 0.001636878374703817,
+                "min_ms": 0.000411,
+                "median_ms": 0.003657,
+                "p95_ms": 0.003857,
+                "p99_ms": 0.004108,
+                "max_ms": 0.064382
+              }
+            },
+            "run_seconds": 59.07256865501404
+          },
+          {
+            "seed": 6,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 354768,
+              "tn": 440771,
+              "fp": 68831,
+              "fn": 154834,
+              "accuracy": 0.7805493306541184,
+              "precision": 0.8375090592753996,
+              "recall": 0.696166812532133,
+              "false_positive": 0.1350681512238963,
+              "f1": 0.7603249460727111
+            },
+            "test": {
+              "tp": 356245,
+              "tn": 438652,
+              "fp": 70949,
+              "fn": 153356,
+              "accuracy": 0.7799209577689212,
+              "precision": 0.8339185475451434,
+              "recall": 0.699066524594732,
+              "false_positive": 0.1392246090568896,
+              "f1": 0.7605612754124434
+            },
+            "timings": {
+              "training_seconds": 0.5114307403564453,
+              "validation_seconds": 4.521379709243774,
+              "total_training_seconds": 0.5114307403564453,
+              "evaluation_seconds": 4.765602111816406,
+              "evaluation_ms_per_flow": 0.004675817072392329,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.00235335182623268,
+                "std_ms": 0.0016183987364297736,
+                "min_ms": 0.00041,
+                "median_ms": 0.003617,
+                "p95_ms": 0.003818,
+                "p99_ms": 0.004058,
+                "max_ms": 0.050766
+              }
+            },
+            "run_seconds": 58.706992387771606
+          },
+          {
+            "seed": 7,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 353361,
+              "tn": 443193,
+              "fp": 66409,
+              "fn": 156241,
+              "accuracy": 0.781545205866539,
+              "precision": 0.841796698191867,
+              "recall": 0.693405834357008,
+              "false_positive": 0.13031542262393006,
+              "f1": 0.7604296234446486
+            },
+            "test": {
+              "tp": 355991,
+              "tn": 439816,
+              "fp": 69785,
+              "fn": 153610,
+              "accuracy": 0.7808138131597073,
+              "precision": 0.8360992634624779,
+              "recall": 0.6985680954315239,
+              "false_positive": 0.13694046911210928,
+              "f1": 0.7611711641402342
+            },
+            "timings": {
+              "training_seconds": 0.5155107975006104,
+              "validation_seconds": 4.648981809616089,
+              "total_training_seconds": 0.5155107975006104,
+              "evaluation_seconds": 4.782020807266235,
+              "evaluation_ms_per_flow": 0.004691926435845137,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002377744129230516,
+                "std_ms": 0.0016317610175030897,
+                "min_ms": 0.00041,
+                "median_ms": 0.003657,
+                "p95_ms": 0.0038469999999999997,
+                "p99_ms": 0.004077,
+                "max_ms": 0.038673
+              }
+            },
+            "run_seconds": 59.05968117713928
+          },
+          {
+            "seed": 8,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 355729,
+              "tn": 440078,
+              "fp": 69524,
+              "fn": 153873,
+              "accuracy": 0.7808122809565111,
+              "precision": 0.8365114414242816,
+              "recall": 0.6980525979097413,
+              "false_positive": 0.13642803599671902,
+              "f1": 0.7610356686331036
+            },
+            "test": {
+              "tp": 356908,
+              "tn": 438017,
+              "fp": 71584,
+              "fn": 152693,
+              "accuracy": 0.7799484302424838,
+              "precision": 0.8329397048252943,
+              "recall": 0.7003675424498774,
+              "false_positive": 0.1404706819649098,
+              "f1": 0.7609224245357338
+            },
+            "timings": {
+              "training_seconds": 0.5079376697540283,
+              "validation_seconds": 4.553149700164795,
+              "total_training_seconds": 0.5079376697540283,
+              "evaluation_seconds": 4.623778581619263,
+              "evaluation_ms_per_flow": 0.004536665530110089,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0023035880796937213,
+                "std_ms": 0.0015910246242687683,
+                "min_ms": 0.0004,
+                "median_ms": 0.003546,
+                "p95_ms": 0.003747,
+                "p99_ms": 0.003998,
+                "max_ms": 0.038223
+              }
+            },
+            "run_seconds": 58.5019965171814
+          },
+          {
+            "seed": 9,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 352605,
+              "tn": 442943,
+              "fp": 66659,
+              "fn": 156997,
+              "accuracy": 0.7805581610747211,
+              "precision": 0.8410094832849947,
+              "recall": 0.6919223236957469,
+              "false_positive": 0.13080600154630476,
+              "f1": 0.7592160763770017
+            },
+            "test": {
+              "tp": 354750,
+              "tn": 440864,
+              "fp": 68737,
+              "fn": 154851,
+              "accuracy": 0.780624449324079,
+              "precision": 0.8376880518174111,
+              "recall": 0.696132856882149,
+              "false_positive": 0.1348839582339909,
+              "f1": 0.7603784423334135
+            },
+            "timings": {
+              "training_seconds": 0.515021800994873,
+              "validation_seconds": 4.628838300704956,
+              "total_training_seconds": 0.515021800994873,
+              "evaluation_seconds": 4.790812015533447,
+              "evaluation_ms_per_flow": 0.004700552015727449,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.002389009342603331,
+                "std_ms": 0.0016296808497278086,
+                "min_ms": 0.00042,
+                "median_ms": 0.003647,
+                "p95_ms": 0.003857,
+                "p99_ms": 0.004118,
+                "max_ms": 0.040688
+              }
+            },
+            "run_seconds": 59.36601495742798
+          },
+          {
+            "seed": 10,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 356020,
+              "tn": 440893,
+              "fp": 68709,
+              "fn": 153582,
+              "accuracy": 0.781897441532804,
+              "precision": 0.8382286116559029,
+              "recall": 0.6986236317753854,
+              "false_positive": 0.13482874870977743,
+              "f1": 0.7620853851579364
+            },
+            "test": {
+              "tp": 355632,
+              "tn": 438298,
+              "fp": 71303,
+              "fn": 153969,
+              "accuracy": 0.7789721762712396,
+              "precision": 0.8329886282455174,
+              "recall": 0.697863622716596,
+              "false_positive": 0.13991927017411662,
+              "f1": 0.7594625300041857
+            },
+            "timings": {
+              "training_seconds": 0.5128135681152344,
+              "validation_seconds": 4.558562755584717,
+              "total_training_seconds": 0.5128135681152344,
+              "evaluation_seconds": 4.738084554672241,
+              "evaluation_ms_per_flow": 0.004648817952351194,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0023580017984658587,
+                "std_ms": 0.0016198476841494003,
+                "min_ms": 0.00041,
+                "median_ms": 0.003607,
+                "p95_ms": 0.003828,
+                "p99_ms": 0.004068,
+                "max_ms": 0.0368
+              }
+            },
+            "run_seconds": 59.63703727722168
+          },
+          {
+            "seed": 11,
+            "selected_parameter": 0.9,
+            "validation": {
+              "tp": 353713,
+              "tn": 441614,
+              "fp": 67988,
+              "fn": 155889,
+              "accuracy": 0.7803413251910314,
+              "precision": 0.8387767636311035,
+              "recall": 0.6940965694797117,
+              "false_positive": 0.13341391909764874,
+              "f1": 0.7596088491071111
+            },
+            "test": {
+              "tp": 354717,
+              "tn": 439927,
+              "fp": 69674,
+              "fn": 154884,
+              "accuracy": 0.7796727243470872,
+              "precision": 0.8358259246779502,
+              "recall": 0.6960681003373227,
+              "false_positive": 0.13672265164314826,
+              "f1": 0.7595718164609547
+            },
+            "timings": {
+              "training_seconds": 0.5163946151733398,
+              "validation_seconds": 4.616009473800659,
+              "total_training_seconds": 0.5163946151733398,
+              "evaluation_seconds": 4.757660627365112,
+              "evaluation_ms_per_flow": 0.004668025207333887,
+              "evaluation_latency_ms": {
+                "count": 1019202,
+                "mean_ms": 0.0023800287803595363,
+                "std_ms": 0.0016342154369521585,
+                "min_ms": 0.000411,
+                "median_ms": 0.003637,
+                "p95_ms": 0.003867,
+                "p99_ms": 0.004098,
+                "max_ms": 0.045046
+              }
+            },
+            "run_seconds": 59.920125246047974
+          }
+        ]
+      }
+    }
+  },
+  "total_seconds": 14851.191027641296
+}
