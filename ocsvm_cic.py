@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
+import accuracy_curves as ac
 import hyperparameter_optimization as hp
 import timing_utils as tu
 
@@ -51,7 +52,11 @@ def main():
                         help='Random seed for the internal order of the sets (default: %(default)s)')
     parser.add_argument('--output-json', default=None,
                         help='Optional path to save the metrics as JSON (default: disabled)')
+    parser.add_argument('--save-accuracy-curve', action='store_true',
+                        help='Save cumulative test accuracy alongside --output-json')
     args = parser.parse_args()
+    if args.save_accuracy_curve and not args.output_json:
+        parser.error('--save-accuracy-curve requires --output-json')
 
     np.random.seed(args.seed)
 
@@ -87,7 +92,7 @@ def main():
 
     print('\nEvaluating held-out test split (online)...')
     start = time.time()
-    test_metrics, _, latencies_ns = hp.evaluate_stream(
+    test_metrics, test_curves, latencies_ns = hp.evaluate_stream(
         model, scaled['test'], splits['test_labeled'], collect_latency=True,
     )
     test_time = time.time() - start
@@ -120,6 +125,8 @@ def main():
         },
     }
 
+    if args.save_accuracy_curve:
+        ac.save_test_curve(args.output_json, payload, test_curves['accuracy'])
     if args.output_json:
         output = Path(args.output_json)
         output.parent.mkdir(parents=True, exist_ok=True)

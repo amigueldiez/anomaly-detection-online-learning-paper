@@ -89,6 +89,32 @@ output directory. Use `--models` or `--datasets` to limit the run, and
 To repeat the One-Class SVM grid search itself, run `python multiexecution.py`.
 Its `NUM_EXECUTIONS` constant controls the number of runs.
 
+### Plot cumulative test accuracy
+
+Use the multi-seed runners to generate the figure for all three models and
+datasets, with the same settings and seeds `0–11` as the paper. Prepare the
+shuffled CIC CSV as described [above](#run-a-single-experiment).
+
+```bash
+python multiexecution_sad_loda.py --num-executions 12 --output-dir runs/accuracy/unsw --save-accuracy-curves --skip-existing
+python multiexecution_cic.py --num-executions 12 --output-dir runs/accuracy/cic --save-accuracy-curves --skip-existing
+python render_test_accuracy.py --unsw-dir runs/accuracy/unsw --cic-dir runs/accuracy/cic --output runs/accuracy/test_accuracy.pdf
+```
+
+The runners store one `.accuracy.npy` file next to each per-seed JSON.
+Historical JSON files only contain final metrics, so rerun the model–dataset
+pairs to record the curves. The runners use the existing paper configurations:
+SAD and LODA select their thresholds on validation as before, and One-Class SVM
+uses the fixed settings. `--skip-existing` reuses runs that already have a
+curve, which lets you resume an interrupted batch.
+
+At flow $n$, the curve is the fraction of correct predictions among the first
+$n$ test flows. The plot aligns runs by flow index and shows their mean
+and ±1 sample standard deviation. Change the output extension to `.png` for
+a preview. By default, each panel zooms to the range after the first 1% of the
+test stream; use `--full-y-axis` to see the initial fluctuations on a 0–100%
+scale. The stored curves always include every flow from the first onward.
+
 ## Data split and hyperparameter selection
 
 The pipeline splits the flows into four disjoint sets:

@@ -41,6 +41,7 @@ from pathlib import Path
 import numpy as np
 from river import anomaly
 
+import accuracy_curves as ac
 import hyperparameter_optimization as hp
 import timing_utils as tu
 
@@ -70,7 +71,8 @@ def score_stream(model, rows):
     )
 
 
-def evaluate_stream(model, rows, labels, threshold, collect_latency=False):
+def evaluate_stream(model, rows, labels, threshold, collect_latency=False, *,
+                    predictions=None):
     """Online evaluation: score, classify, and update when not anomalous.
 
     When ``collect_latency`` is true, the wall-clock time of every flow
@@ -78,7 +80,8 @@ def evaluate_stream(model, rows, labels, threshold, collect_latency=False):
     returned alongside the metrics, so the caller can report mean, standard
     deviation, median, p95, p99 and maximum latency.
     """
-    predictions = []
+    if predictions is None:
+        predictions = []
     latencies_ns = [] if collect_latency else None
     for row in rows:
         if collect_latency:
@@ -153,7 +156,11 @@ def main():
                         help='Random seed for the split and for LODA (default: %(default)s)')
     parser.add_argument('--output-json', default=None,
                         help='Optional path to save the metrics as JSON (default: disabled)')
+    parser.add_argument('--save-accuracy-curve', action='store_true',
+                        help='Save cumulative test accuracy alongside --output-json')
     args = parser.parse_args()
+    if args.save_accuracy_curve and not args.output_json:
+        parser.error('--save-accuracy-curve requires --output-json')
 
     np.random.seed(args.seed)
     quantiles = parse_q_grid(args.q_grid)
@@ -234,9 +241,11 @@ def main():
     print(f'Training time: {training_time:.2f} s')
 
     print('\nEvaluating the held-out test set (online)...')
+    test_predictions = [] if args.save_accuracy_curve else None
     start = time.time()
     test_metrics, latencies_ns = evaluate_stream(
         model, scaled['test'], test_labels, best['threshold'], collect_latency=True,
+        predictions=test_predictions,
     )
     test_time = time.time() - start
     latency = tu.summarize_latencies_ns(latencies_ns)
@@ -274,6 +283,9 @@ def main():
             'evaluation_latency_ms': latency,
         },
     }
+    if args.save_accuracy_curve:
+        ac.save_test_curve(args.output_json, payload,
+                           ac.cumulative_accuracy(test_labels, test_predictions))
     if args.output_json:
         output = Path(args.output_json)
         output.parent.mkdir(parents=True, exist_ok=True)
