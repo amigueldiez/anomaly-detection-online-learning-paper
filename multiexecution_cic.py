@@ -28,6 +28,7 @@ import sys
 import time
 from pathlib import Path
 
+import accuracy_curves as ac
 import timing_utils as tu
 
 NUM_EXECUTIONS = 12
@@ -90,7 +91,7 @@ def aggregate_timings(runs, keys):
     return tu.aggregate_timings(runs, keys)
 
 
-def run_one(model, dataset, seed, filename, raw_path):
+def run_one(model, dataset, seed, filename, raw_path, save_accuracy_curves=False):
     config = MODELS[model]
     command = [
         sys.executable,
@@ -99,6 +100,8 @@ def run_one(model, dataset, seed, filename, raw_path):
         '--seed', str(seed),
         '--output-json', str(raw_path),
     ] + config['args']
+    if save_accuracy_curves:
+        command.append('--save-accuracy-curve')
 
     print(f'\n=== {model} | {dataset} | seed {seed} ===', flush=True)
     print(' '.join(command), flush=True)
@@ -116,6 +119,9 @@ def run_one(model, dataset, seed, filename, raw_path):
 
     payload = json.loads(raw_path.read_text())
     payload['run_seconds'] = elapsed
+    temp_path = raw_path.with_suffix('.json.tmp')
+    temp_path.write_text(json.dumps(payload, indent=2) + '\n')
+    temp_path.replace(raw_path)
     return payload
 
 
@@ -154,7 +160,9 @@ def main():
     parser.add_argument('--summary-name', default=None,
                         help='Name of the aggregated JSON file (default: derived from the models)')
     parser.add_argument('--skip-existing', action='store_true',
-                        help='Reuse raw JSON files that already exist')
+                         help='Reuse raw JSON files that already exist')
+    parser.add_argument('--save-accuracy-curves', action='store_true',
+                        help='Record cumulative test accuracy for each flow and seed')
     args = parser.parse_args()
 
     seeds = list(range(args.seed_start, args.seed_start + args.num_executions))
@@ -191,11 +199,15 @@ def main():
             for seed in seeds:
                 safe_dataset = dataset.replace(' ', '_')
                 raw_path = raw_dir / f'{model}_{safe_dataset}_seed{seed}.json'
-                if args.skip_existing and raw_path.exists():
-                    payload = json.loads(raw_path.read_text())
+                cached = (json.loads(raw_path.read_text())
+                          if args.skip_existing and raw_path.exists() else None)
+                if cached is not None and (
+                        not args.save_accuracy_curves or ac.has_test_curve(raw_path, cached)):
+                    payload = cached
                 else:
                     payload = run_one(
                         model, dataset, seed, DATASETS[dataset], raw_path,
+                        save_accuracy_curves=args.save_accuracy_curves,
                     )
                 payload['seed'] = seed
                 runs.append(payload)
@@ -221,7 +233,7 @@ def main():
                         'validation': run['validation'],
                         'test': run['test'],
                         'timings': run['timings'],
-                        'run_seconds': run['run_seconds'],
+                        'run_seconds': run.get('run_seconds'),
                     }
                     for run in runs
                 ],
